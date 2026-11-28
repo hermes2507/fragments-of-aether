@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pharmakon</title>
+  <meta name="description" content="Pharmakon: a dark picture-puzzle game about the jar of remedies that became hungers. Public-domain images, broken Creative Commons music. Beta.">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="title">
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <!-- TITLE -->
+  <section id="title" class="screen active">
+    <div class="title-wrap">
+      <svg class="title-sigil" viewBox="-60 -60 120 120" aria-hidden="true">
+        <circle r="56" class="t-ring"/><circle r="46" class="t-ring faint"/>
+        <path class="t-jar" d="M-10 -28H10M-8 -28V-20C-8 -16 -22 -12 -22 4C-22 20 -12 30 0 30C12 30 22 20 22 4C22 -12 8 -16 8 -20V-28M-8 -20C-18 -22 -24 -16 -20 -10M8 -20C18 -22 24 -16 20 -10"/>
+        <circle cy="-36" r="3" class="t-star"/>
+      </svg>
+      <div class="kicker">A puzzle game of remedies and poisons <span class="beta">Beta</span></div>
+      <h1 class="glitch">Pharmakon<span>the jar of hungers</span></h1>
+      <p class="tagline">Twenty-seven sealed shards. Seven cabinets. One jar.</p>
+      <div class="menu">
+        <button class="btn primary" id="btn-begin">Open the jar</button>
+        <button class="btn" id="btn-continue" hidden>Continue</button>
+        <button class="btn ghost" id="btn-prologue">Prologue</button>
+        <button class="btn ghost" id="btn-codex">Codex &amp; settings</button>
+        <button class="btn ghost" id="btn-credits">Image &amp; music credits</button>
+      </div>
+      <p id="title-progress" class="muted"></p>
+      <p class="beta-note"><b>Still in beta.</b> The music is Creative Commons tracks broken live in your browser, and the pictures are public-domain photographs and artworks. Both are waiting for generative engines of their own. A variation of <a href="../">The Fragments of Aether</a>.</p>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section id="story" class="screen"><div id="story-card" class="card story-card"></div></section>
+
+  <!-- ATLAS -->
+  <section id="atlas" class="screen">
+    <header class="bar">
+      <button class="btn ghost sm" data-home>☰ Menu</button>
+      <div class="bar-title"><span class="kicker">The Apothecary's Wheel</span><span>Choose a cabinet</span></div>
+      <div id="atlas-stats" class="stats-pill"></div>
+    </header>
+    <div class="atlas-wrap">
+      <svg id="atlas-svg" viewBox="-500 -500 1000 1000" role="group" aria-label="Cabinets of the jar"></svg>
+    </div>
+  </section>
+
+  <!-- REALM / CAMPAIGN -->
+  <section id="realm" class="screen">
+    <div class="realm-bg" aria-hidden="true"></div>
+    <header class="bar">
+      <button class="btn ghost sm" id="btn-atlas-from-realm">← Wheel</button>
+      <div class="bar-title"><span class="kicker">Cabinet</span><span>The shelf</span></div>
+      <div></div>
+    </header>
+    <div class="realm-layout">
+      <aside class="card realm-side">
+        <div id="realm-head" class="realm-head"></div>
+        <div id="realm-lore" class="lore"></div>
+      </aside>
+      <div class="voyage-wrap"><svg id="voyage-svg" role="group" aria-label="Seals in this cabinet"></svg></div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="play" class="screen">
+    <header class="bar">
+      <button class="btn ghost sm" id="btn-leave">← Cabinet</button>
+      <div class="bar-title" id="play-title"></div>
+      <div class="hud">
+        <div><small>Moves</small><b id="moves">0</b></div>
+        <div><small>Par</small><b id="par">0</b></div>
+        <div><small>Time</small><b id="time">0:00</b></div>
+      </div>
+    </header>
+    <div class="play-layout">
+      <div id="board-wrap" class="board-wrap">
+        <div id="board-host" class="board-host"></div>
+        <img id="peek-img" class="peek-img" alt="">
+      </div>
+      <aside class="play-side card">
+        <div id="play-type" class="play-type"></div>
+        <p id="play-how" class="how"></p>
+        <p id="play-keys" class="keys"></p>
+        <button id="ref-toggle" class="ref" aria-label="Toggle reference image"><img id="ref-img" alt="Reference image"><span>Vision of the whole</span></button>
+        <div class="tools">
+          <button class="btn sm" id="btn-peek" title="Hold to see the finished image">◉ Hold to peek</button>
+          <button class="btn sm dir" id="btn-dir" aria-pressed="false" title="Switch turning direction"><span class="cw">↻ Clockwise</span><span class="ccw-l">↺ Counter</span></button>
+          <button class="btn sm ghost" id="btn-reset">⟲ Reshuffle</button>
+          <button class="btn sm ghost" id="btn-help">? Help</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CODEX -->
+  <section id="codex" class="screen">
+    <header class="bar">
+      <button class="btn ghost sm" data-home>← Menu</button>
+      <div class="bar-title"><span class="kicker">The Keeper's</span><span>Codex</span></div><div></div>
+    </header>
+    <div class="page">
+      <div id="codex-list" class="codex-list"></div>
+      <div class="card settings">
+        <h3>Settings</h3>
+        <label><input type="checkbox" id="opt-music"> Broken music</label>
+        <label class="vol">Music volume <input type="range" id="opt-music-vol" min="0" max="100" step="1"></label>
+        <label><input type="checkbox" id="opt-sound"> Sound effects</label>
+        <label><input type="checkbox" id="opt-unlock"> Explorer mode (unlock every cabinet and seal)</label>
+        <button class="btn ghost sm" id="opt-reset">Erase progress</button>
+      </div>
+      <div class="card settings">
+        <h3>About this game</h3>
+        <p><b>Pharmakon is in beta.</b> It still needs a <b>generative music engine</b> (today it breaks fixed Creative Commons recordings live, in real time) and a <b>generative picture engine</b> (today every image is a public-domain photograph or artwork from Wikimedia Commons).</p>
+        <p>It is a game about history and fiction, not advice. Nothing here describes how to use any substance.</p>
+        <p class="help-note">If you or someone close to you is struggling with drugs or alcohol, help is free and confidential. In the U.S., call SAMHSA's National Helpline at <b>1-800-662-4357</b> (24/7). Elsewhere, <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a> lists services by country.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CREDITS -->
+  <section id="credits" class="screen">
+    <header class="bar">
+      <button class="btn ghost sm" data-home>← Menu</button>
+      <div class="bar-title"><span class="kicker">Sources</span><span>Image &amp; music credits</span></div><div></div>
+    </header>
+    <div class="page">
+      <div id="credits-end" class="card end-card" hidden>
+        <h2>The jar is whole.</h2>
+        <p class="lore">Thank you, Keeper. Every face you restored belongs to our shared heritage, and every track to the commons. Here is where each one came from.</p>
+        <p class="help-note">If the hunger is yours, help is free and confidential: SAMHSA's National Helpline, <b>1-800-662-4357</b> (U.S., 24/7), or <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a> elsewhere.</p>
+      </div>
+      <div class="card">
+        <p class="lore">Every image in this game is in the <b>public domain</b> (or CC0): photographs and artworks whose copyrights expired long ago, U.S. Government works, and photographs their authors gave to the public. Each was checked through Wikimedia Commons' licence metadata.</p>
+        <p class="lore">Every track is by <b>Kevin MacLeod</b> under a <b>Creative Commons Attribution</b> licence, from Wikimedia Commons. <i>Changes:</i> each recording was trimmed and loudness-normalised, and is then broken live in your browser (slowed or sped up, filtered, bit-crushed, stuttered, reversed and echoed). Those changes are ours, not the composer's.</p>
+        <p class="lore"><i>Pharmakon</i> is a beta variation of <a href="../">The Fragments of Aether</a>, an original game in the classic picture-puzzle genre.</p>
+      </div>
+      <h2 class="credits-h">Images</h2>
+      <div id="credits-list" class="credits-list"></div>
+      <h2 class="credits-h">Music</h2>
+      <div id="music-list" class="credits-list music-list"></div>
+    </div>
+  </section>
+
+  <div id="modal" class="modal" role="dialog" aria-modal="true"><div id="modal-card" class="card modal-card"></div></div>
+  <button id="music-toggle" class="music-toggle" aria-pressed="true" title="Music on/off" aria-label="Toggle music"><span class="on-i">♪</span><span class="off-i">♪̸</span></button>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/credits.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/puzzles.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

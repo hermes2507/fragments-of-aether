@@ -15,6 +15,11 @@ picture-puzzle collections, with its own story, art direction and puzzle set.
 > the longer run, the aim is to make the score fully generative while keeping the CPU
 > and memory cost low enough for phones.
 
+> **Variation: [Pharmakon](pharmakon/README.md)** (beta). A dark take on the same engines: the jar of
+> remedies that became hungers, with public-domain portraits of (in)famous addicts, antiheroes and dark
+> fictional characters, and Creative Commons music broken live per drug class.
+> Play it at <https://hermes2507.github.io/fragments-of-aether/pharmakon/>.
+
 ## The voyage
 Elpis (Hope, the one light that stayed in the jar) guides the Wayfinder through
 seven realms on the **Astrolabe Atlas**. Each realm is a campaign of sealed

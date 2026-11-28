@@ -41,7 +41,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 /* ---------------- tiny CDP driver ---------------- */
 const port = 9400 + Math.floor(Math.random() * 400);
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), "vos-prof-"));
-const chrome = spawn(CHROME, [`--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, "--headless=new", "--window-size=1400,900", "--autoplay-policy=no-user-gesture-required", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(CHROME, [`--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, "--headless=new", "--window-size=1400,900", "--autoplay-policy=no-user-gesture-required", ...(process.env.CI ? ["--no-sandbox"] : []), "about:blank"], { stdio: "ignore" });
 let ws, seq = 0; const pend = new Map(), errors = [];
 for (let i = 0; i < 60 && !ws; i++) {
   try { const t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === "page"); if (t) ws = new WebSocket(t.webSocketDebuggerUrl); } catch { /* not up yet */ }
