@@ -280,5 +280,8 @@ const errs = [...new Set(errors)];
 ok(errs.length === 0, "no page exceptions or failed requests", errs.slice(0, 5).join(" | "));
 console.log(`\n${pass} passed, ${fail} failed`);
 if (failures.length) console.log("Failures:\n - " + failures.join("\n - "));
-chrome.kill(); server?.close(); fs.rmSync(prof, { recursive: true, force: true });
+// Wait for Chrome to exit before deleting its profile, or it may still be writing files (ENOTEMPTY).
+await new Promise((r) => { if (chrome.exitCode !== null || chrome.signalCode !== null) return r(); const t = setTimeout(() => { chrome.kill("SIGKILL"); r(); }, 5000); chrome.once("exit", () => { clearTimeout(t); r(); }); chrome.kill(); });
+server?.close();
+try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (e) { console.log("  (could not remove temp profile: " + e.message + ")"); }
 process.exit(fail ? 1 : 0);
