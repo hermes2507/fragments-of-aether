@@ -1,125 +1,144 @@
-# The Fragments of Aether
+# Pharmakon
 
-An original mythic picture-puzzle voyage, in the spirit of classic late-90s
-picture-puzzle collections, with its own story, art direction and puzzle set.
+*One jar, two faces.* An original picture-puzzle game about the ambivalence of the things people take to feel
+better. The Greeks had one word for medicine and poison: *pharmakon*. In this game the jar has a **bright face**,
+with seven realms of sky-myth, Hope and the remedy, and a **dark face**, with seven cabinets of hunger, from the
+oldest depressant to modern body-hacking. Each cabinet is the same place seen from its two poles.
 
-**Play:** open `index.html` in any modern browser. No build step or server is needed.
+> “Everything is Dual; everything has poles; everything has its pair of opposites; like and unlike are the same;
+> opposites are identical in nature, but different in degree; extremes meet; all truths are but half-truths;
+> all paradoxes may be reconciled.” *The Kybalion* (1908)
 
-> **Status: beta-testing.** The game is fully playable from prologue to epilogue, but
-> balance, text and music are still being tuned. Feedback and bug reports are welcome.
+**Play:** <https://hermes2507.github.io/fragments-of-aether/>, or serve this folder locally (see below).
+
+> **Status: beta.** Fully playable on both faces, from the prologue to the ending that needs both. It still needs
+> two engines:
 >
-> **Music, next steps.** The score is already synthesized live, but each realm still
-> follows a fixed arrangement per phase. We're looking for a generative music engine
-> that can harmonise the paths between realms and phases, so that moving across the
-> atlas or from a story into a puzzle modulates smoothly instead of cross-fading. In
-> the longer run, the aim is to make the score fully generative while keeping the CPU
-> and memory cost low enough for phones.
+> - **A generative music engine** that can move between the faces. Today the bright face is synthesised live
+>   (a fixed arrangement per realm and phase), and the dark face breaks fixed Creative Commons recordings live.
+> - **A generative picture engine.** Every image is a public-domain photograph or artwork from Wikimedia Commons.
 
-> **Variation: [Pharmakon](pharmakon/README.md)** (beta). A dark take on the same engines: the jar of
-> remedies that became hungers, with public-domain portraits of (in)famous addicts, antiheroes and dark
-> fictional characters, and Creative Commons music broken live per drug class.
-> Play it at <https://hermes2507.github.io/fragments-of-aether/pharmakon/>.
+This game joins two earlier ones: *The Fragments of Aether* is now its bright face, and the first *Pharmakon* is
+its dark face. The old `/pharmakon/` address redirects to the dark face, and old progress from either game is
+merged into the new save the first time you open it.
 
-## Duality: light and dark
+## The two faces
 
-The light/dark switch (the sun-and-moon button above ♪, or *Cross into Pharmakon* on the title) doesn't
-recolour the page. It crosses into the twin world. Aether is the light face of the jar and
-[Pharmakon](pharmakon/README.md) is the dark one. Seal for seal, the two games share the same puzzle type and
-parameters, so crossing keeps your place: title, atlas, the same realm chart, or the same seal's briefing.
-An eclipse carries you into the dark and a dawn brings you back. When your system's colour scheme prefers the
-other world, the button slowly pulses.
+The sun-and-moon button (above ♪), or *Turn to the dark/bright face* on the title, **turns the jar in place**. It
+does not recolour the page. You stay on the same cabinet and the same seal, and see its other pole: other
+pictures, other lore, other palette and other music. Turning into the dark is an eclipse; back into the light, a
+dawn. If your system's colour scheme prefers the other face, the button slowly pulses.
 
-**Quantum pairs.** Seven seals (marked ⚛ and circled by a dashed orbit) are entangled with their twin:
+On the bright face Elpis calls you *Wayfinder*; on the dark face, *Keeper*. It is the same person. Progress,
+stars and settings are one save, and the jar is only whole when both faces are (54 seals).
 
-| Light (Aether) | Dark (Pharmakon) |
+| # | Bright face (realm) | Dark face (cabinet) | How the poles meet |
+|---|---|---|---|
+| 1 | Kemet: The River of Night | The Vine: The Green Hour (alcohol, absinthe) | beer as wages and medicine; red beer that put a raging goddess to sleep |
+| 2 | Yggdrasil: The Ash and the Aurora | The Poppy: Milk of Sleep (opioids) | Odin's nine nights of pain for wisdom; the poppy's opposite bargain |
+| 3 | Xibalba: The Road to the Underworld | The White Leaf: Seven Per Cent (stimulants) | Maya cacao, shared slowly; the same quickening, faster and alone |
+| 4 | Kshira Sagara: The Churning of the Milk Ocean | The Smoke: Artificial Paradises (cannabinoids, tobacco) | the poison that rose before the nectar, held in Shiva's throat |
+| 5 | Tianhe: The Silver River | The Visions: The Powers of Air (gases, psychedelics) | Chang'e's elixir and the emperors who died of living forever |
+| 6 | Moananuiakea: Children of the Ocean Sky | The Elixir: The Biohacker's Cabinet (glands, blood) | Māui, the first body-hacker, crawling through the goddess of death |
+| 7 | Elpis: The Jar Unsealed (finale) | Pharmakon: The Jar Reopened (finale) | the same clay, Hope and hunger under one lid |
+
+Each cabinet's intro ends with a page that points to its other face. The prologue and the ending for both faces
+together are written around two Hermetic principles from *The Kybalion*: **Polarity** (cure and hunger are one
+thing in different degrees) and **Rhythm** (“the measure of the swing to the right, is the measure of the swing
+to the left”).
+
+**Quantum pairs (⚛).** Seven seals are entangled with the seal at the same place on the other face:
+
+| Bright face | Dark face |
 |---|---|
 | The Weighing of the Heart | Nevermore |
 | The Eight-Legged Steed | Confessions |
-| The Ocean of Milk | The Club of the Hashish-Eaters |
 | The Black Road | The Other Man in the Room |
+| The Ocean of Milk | The Club of the Hashish-Eaters |
 | The Lady of the Moon | The Powers of Air |
 | The Fire of Pele | The Blood Countess |
 | What Remained | What Remained |
 
-- **Shared measurement.** Whichever twin you play first fixes the scramble, and the other twin inherits the same scramble.
-- **Observation.** While you play an entangled seal, *⚛ Observe the twin* shows the other world's picture
-  on the same board without changing its state.
-- **Collapse.** Breaking one twin unseals the other across worlds, even if its realm is still locked there.
-  When both are broken, the pair is *resolved*: the victory card shows both images and how the two stories rhyme.
+- **Shared measurement.** Whichever twin you play first fixes the scramble; the other inherits it.
+- **Observation.** While you play, *⚛ Observe the twin* shows the other face's picture on the same board.
+- **Collapse.** Breaking one twin unseals the other, even past a locked cabinet. When both are broken the
+  pair is *resolved*, and the victory card shows both images and how the two stories rhyme.
 
-Both games are served from one origin, so each can read the other's progress. Shared code lives in
-`js/duality.js` and `css/duality.css`, copied verbatim into `pharmakon/`; the test suite checks that the copies match.
-
-## The voyage
-Elpis (Hope, the one light that stayed in the jar) guides the Wayfinder through
-seven realms on the **Astrolabe Atlas**. Each realm is a campaign of sealed
-shards, and each seal is a puzzle. The lore unfolds slowly: before a seal you get
-only a short, card-style quote from someone in the myth, and the myth itself is
-revealed one line per broken seal. The facts about each real image are folded
-away under *About this image*.
-
-| Realm | Culture | Seals |
-|---|---|---|
-| Kemet: The River of Night | Ancient Egyptian | 4 |
-| Yggdrasil: The Ash and the Aurora | Norse | 4 |
-| Xibalba: The Road to the Underworld | Maya | 4 |
-| Kshira Sagara: The Churning of the Milk Ocean | Hindu | 4 |
-| Tianhe: The Silver River | Chinese | 4 |
-| Moananuiakea: Children of the Ocean Sky | Polynesian | 4 |
-| Elpis: The Jar Unsealed (finale) | Ancient Greek | 3 |
-
-Realms unlock in order, and seals unlock one after another. *Explorer mode* in the
-Codex unlocks everything.
+**Voice and care.** The lore is unfolded slowly and masked: before a seal you see only an in-world quote, the
+myth or the history is revealed after you break it, and the facts about each picture are folded under *About
+this image*. The dark face is unflinching but never glamorous: it remembers people, it does not recommend
+anything, and it describes no use of any substance. The Codex and the final screen include a help line
+(SAMHSA, 1-800-662-4357 in the U.S.; findahelpline.com elsewhere).
 
 ## Puzzle types
-Sliding Stones · Scattered Shards · Shards of Chaos (swap + turn) · Turning Tiles ·
-Tides (row/column wrap) · Mirror Veil (flip-neighbours) · Whirlpool (2×2 pivots) ·
-Orrery Rings (concentric, optionally linked) · Stepped Seal (square terraces).
+Sliding Stones · Scattered Shards · Shards of Chaos (swap + turn) · Turning Tiles · Tides (row/column wrap) ·
+Mirror Veil (flip-neighbours) · Whirlpool (2×2 pivots) · Orrery Rings (concentric, optionally linked) ·
+Stepped Seal (square terraces).
 
-Every puzzle is scrambled with legal moves, so it can always be solved. Stars are
-awarded against a par computed for each scramble from its exact minimum solution
-(or a tight bound).
+Every puzzle is scrambled with legal moves, so it can always be solved. Stars are awarded against a par computed
+for each scramble from its exact minimum solution (or a tight bound). Seal *n* of a cabinet has the same type and
+parameters on both faces, so the difficulty curve matches. Full keyboard play for every type (hints beside the
+board).
 
-## Music
-An original ambient score, generated live in the browser with the Web Audio API,
-so there are no audio files and no licensing to worry about. It follows the
-classic region-based soundtrack layout: a **world-map** theme, then a **city** cue
-and a **puzzle** cue for each realm, plus a faster **challenge** cue for each realm's
-final "Trial" seal, and a quiet **story** cue for the prologue, realm tales and
-epilogue. Every realm has its own mode, composed motif, synthesized
-instruments (ney and oud, kantele and lur, ocarina and marimba, bansuri and
-tanpura, guzheng and xiao, choir and nose flute, lyre and aulos), percussion and
-background sounds. Click sounds and victory flourishes also use each realm's
-instruments and key. Toggle music with the ♪ button; volume and sound effects are
-in the Codex settings.
+## Music: one score, two engines
 
-**Controls:** mouse or touch, plus full keyboard play for every puzzle type (hints
-are shown beside the board). Fonts are bundled, so the game works offline.
+The music changes engine when the jar turns, following the phase of the game: **map** (title, atlas or wheel,
+codex), **city** (a cabinet chart), **puzzle**, **challenge** (the last seal of each cabinet and every finale
+seal) and **story**.
+
+- **Bright face: live synthesis** (`js/music-light.js`). Original music generated with the Web Audio API, no
+  recordings. Each realm has its own mode, motif, instruments (ney and oud, kantele and lur, ocarina and marimba,
+  bansuri and tanpura, guzheng and xiao, choir and nose flute, lyre and aulos), percussion and background sounds.
+- **Dark face: broken tape** (`js/music-dark.js`). One Creative Commons track per cabinet by Kevin MacLeod
+  (CC BY), broken live per drug class:
+
+  | Cabinet | Track | How it breaks |
+  |---|---|---|
+  | menus / wheel | Peaceful Desolation | dusty shelf: crackle and slight wow |
+  | Vine | Night on the Docks (Sax) | depressant: slowed, slurred wow, muffled, tape-stops |
+  | Poppy | Isolated | opioid: very slow and dark, long echoes, nodding tape-stops |
+  | White Leaf | Faster Does It | stimulant: sped up, bit-crushed, jittery stutters |
+  | Smoke | Tea Roots | dub echo, dark filter, time stretches |
+  | Visions | Psychedelic Crater | deep pitch bends, reversed slices |
+  | Elixir | Ouroboros | digital: bit-crush, dropouts, clean stutters |
+  | Pharmakon | Rites | a little of everything |
+
+`js/music.js` exposes one `Music` and hands the score over when the jar turns; the sleeping engine is stopped,
+not just muted. `fetch()` doesn't work on `file://` pages, so if you open `index.html` directly the dark tracks
+play unbroken through a plain `<audio>` element. Serve the folder over HTTP to hear them broken.
 
 ## Images & licensing
-All 27 images are **public domain**. They are NASA works (U.S. Government works)
-or artworks whose copyright has long expired. They were sourced from Wikimedia
-Commons, and each licence was checked through the Commons API metadata. Full
-attribution is in `assets/credits.json` and on the in-game *Image credits*
-screen.
+All 54 images are **public domain** or **CC0**: NASA works (U.S. Government works), artworks and photographs whose
+copyright has long expired, and photographs their authors gave to the public. They were sourced from Wikimedia
+Commons, each licence checked through the Commons API metadata. Every track is CC BY (Kevin MacLeod), trimmed and
+loudness-normalised (−21 LUFS) with ffmpeg and broken live; the credits screen says so, as CC BY requires. Full
+attribution is in `assets/credits.json` and on the in-game credits screen. The Kybalion (1908) is in the public domain.
 
-## Files
-- `index.html`: screens and layout
-- `css/fonts.css`, `assets/fonts/`: self-hosted fonts (SIL OFL)
-- `css/style.css`: the visual identity (night-indigo vellum, gold-leaf line art, one accent colour per realm)
-- `js/data.js`: realms, lore and level definitions (edit here to add seals)
-- `js/puzzles.js`: puzzle engines
-- `js/app.js`: campaign flow, atlas, progress (localStorage), sound effects
-- `js/music.js`: generative ambient music engine
-- `js/credits.js`, `assets/credits.json`: image attribution
-- `js/duality.js`, `css/duality.css`: the light/dark crossing and the quantum pairs (shared with Pharmakon)
+## Running and testing
 
-## Tests
 ```sh
-node tests/run.mjs          # serves the project itself; engines, input, flow, music, assets
+python3 -m http.server 8000          # from this folder, then open http://127.0.0.1:8000/
+node tests/run.mjs                   # full suite (Node ≥ 22 + Google Chrome); --quick for a shorter run
 ```
 
+On every push to `main`, `.github/workflows/pages.yml` runs the suite and deploys the repository to GitHub Pages
+only if it passes.
+
+## Files
+- `index.html`: screens and layout (text for one face only is marked `.pl` bright / `.pd` dark)
+- `css/fonts.css`, `assets/fonts/`: self-hosted fonts (SIL OFL)
+- `css/style.css`: the dark face's "apothecary noir" base, with the bright face's night-indigo layer on top
+- `css/duality.css`: the toggle, the turning veil and the quantum-pair marks
+- `js/data-light.js`, `js/data-dark.js`: each face's cabinets, lore and levels (`window.POLES`)
+- `js/data.js`: what belongs to the whole jar: prologue, the ending for both faces, the Kybalion passages, the polarity pages
+- `js/puzzles.js`: puzzle engines
+- `js/music-light.js`, `js/music-dark.js`, `js/music.js`: the two score engines and the switch between them
+- `js/duality.js`: turning the jar, the quantum pairs and their shared scrambles
+- `js/app.js`: campaign flow, both faces, progress (localStorage), sound effects
+- `js/credits.js`, `assets/credits.json`: image and music attribution
+- `pharmakon/index.html`: redirect from the old address to the dark face
+- `tests/run.mjs`: end-to-end suite
+
 ## Developer docs
-See **[docs/DEVELOPER.md](docs/DEVELOPER.md)** for the architecture, data formats,
-engine and music APIs, the par maths, the keyboard map, the test suite and the
-remaining open questions.
+See **[docs/DEVELOPER.md](docs/DEVELOPER.md)** for the architecture, data formats, engine and music APIs, the
+par maths, the keyboard map, the test suite and the remaining open questions.

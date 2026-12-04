@@ -16,23 +16,15 @@ concurrency:
 
 jobs:
   test:
-    name: Tests (${{ matrix.game }})
+    name: Tests (Pharmakon, both faces)
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - game: Fragments of Aether
-            dir: .
-          - game: Pharmakon
-            dir: pharmakon
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Run end-to-end suite (headless Chrome)
-        run: node ${{ matrix.dir }}/tests/run.mjs --quick --shots "$RUNNER_TEMP/shots"
+        run: node tests/run.mjs --quick --shots "$RUNNER_TEMP/shots"
         env:
           CI: "true"
           CHROME: /usr/bin/google-chrome

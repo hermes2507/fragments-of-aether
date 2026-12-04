@@ -1,33 +1,32 @@
-/* Duality — the eclipse toggle, the crossing veil and the quantum-pair marks.
-   Shared verbatim by The Fragments of Aether (light) and Pharmakon (dark); see js/duality.js.
-   Each world defines its own palette on :root; the twin's colour is set here per world. */
-[data-world="light"] { --twin: #e8667a; --twin-soft: rgba(214, 64, 88, .55); }
-[data-world="dark"] { --twin: #8fa6ff; --twin-soft: rgba(143, 166, 255, .5); }
+/* Pharmakon — duality: the sun-and-moon toggle, the turning veil and the quantum-pair marks (see js/duality.js).
+   --twin is the colour of the other face: crimson seen from the bright face, pale blue seen from the dark. */
+[data-pole="light"] { --twin: #e8667a; --twin-soft: rgba(214, 64, 88, .55); }
+[data-pole="dark"] { --twin: #8fa6ff; --twin-soft: rgba(143, 166, 255, .5); }
 
 /* ---------- the toggle: a moon and a sun ---------- */
-.world-toggle {
+#pole-toggle {
   position: fixed; right: 16px; bottom: 70px; z-index: 15; width: 44px; height: 44px; padding: 8px;
   border-radius: 50%; border: 1px solid var(--line); background: var(--glass); color: var(--gold-hi);
   cursor: pointer; backdrop-filter: blur(6px); transition: border-color .2s, box-shadow .3s;
 }
-.world-toggle:hover, .world-toggle:focus-visible { border-color: var(--gold); box-shadow: 0 0 18px var(--twin-soft); }
-.world-toggle:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
-.world-toggle svg { width: 100%; height: 100%; overflow: visible; display: block; }
-.world-toggle .sun { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
-.world-toggle .moon {
+#pole-toggle:hover, #pole-toggle:focus-visible { border-color: var(--gold); box-shadow: 0 0 18px var(--twin-soft); }
+#pole-toggle:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+#pole-toggle svg { width: 100%; height: 100%; overflow: visible; display: block; }
+#pole-toggle .sun { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+#pole-toggle .moon {
   fill: var(--night); stroke: currentColor; stroke-width: 1.1;
   transform-box: fill-box; transform-origin: center; transition: transform .55s cubic-bezier(.6, 0, .3, 1);
 }
 /* in the light the moon waits beside the sun; hovering brings the eclipse */
-[data-world="light"] .world-toggle .moon { transform: translate(7px, -6px) scale(.72); }
-[data-world="light"] .world-toggle:hover .moon, [data-world="light"] .world-toggle:focus-visible .moon { transform: none; }
+[data-pole="light"] #pole-toggle .moon { transform: translate(7px, -6px) scale(.72); }
+[data-pole="light"] #pole-toggle:hover .moon, [data-pole="light"] #pole-toggle:focus-visible .moon { transform: none; }
 /* in the dark the sun is eclipsed, only its corona showing; hovering draws the moon away */
-[data-world="dark"] .world-toggle .moon { transform: none; }
-[data-world="dark"] .world-toggle .rays { opacity: .55; }
-[data-world="dark"] .world-toggle:hover .moon, [data-world="dark"] .world-toggle:focus-visible .moon { transform: translate(-7px, 6px) scale(.72); }
-.world-toggle.beckons { animation: beckon 3.2s ease-in-out infinite; }
+[data-pole="dark"] #pole-toggle .moon { transform: none; }
+[data-pole="dark"] #pole-toggle .rays { opacity: .55; }
+[data-pole="dark"] #pole-toggle:hover .moon, [data-pole="dark"] #pole-toggle:focus-visible .moon { transform: translate(-7px, 6px) scale(.72); }
+#pole-toggle.beckons { animation: beckon 3.2s ease-in-out infinite; }
 @keyframes beckon { 50% { box-shadow: 0 0 0 6px transparent, 0 0 22px var(--twin-soft); } }
-.cross-btn { border-style: dashed; }
+.turn-btn { border-style: dashed; }
 
 /* ---------- the veil: an eclipse into the dark, a dawn into the light ---------- */
 .duality-veil {
@@ -39,7 +38,6 @@
 .duality-veil.into-light { background: radial-gradient(circle at var(--x) var(--y), #fff8e4 0 10%, #f6dc94 30%, #b78b3a 55%, #10153a 92%); }
 .duality-veil.still { clip-path: none; opacity: 0; transition: opacity .15s; }
 .duality-veil.still.full { opacity: 1; }
-body.crossing { pointer-events: none; }
 
 /* ---------- quantum pairs on the realm chart ---------- */
 .way .qorbit { fill: none; stroke: var(--twin); stroke-width: 2; stroke-dasharray: 3 9; opacity: .9;
@@ -71,6 +69,6 @@ body.crossing { pointer-events: none; }
 @keyframes decohere { 35% { filter: invert(1) hue-rotate(180deg) blur(1.5px); } 100% { filter: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .way .qorbit, .world-toggle.beckons, .board-wrap.decohere { animation: none; }
-  .world-toggle .moon { transition: none; }
+  .way .qorbit, #pole-toggle.beckons, .board-wrap.decohere { animation: none; }
+  #pole-toggle .moon { transition: none; }
 }

@@ -1,56 +1,8 @@
 /* Pharmakon — hungers, lore and level definitions.
    A variation of The Fragments of Aether: same puzzle engines, new jar.
    Every image is Public Domain or CC0 (see js/credits.js); every track is Creative Commons (see the credits screen). */
-
-window.PUZZLE_TYPES = {
-  slide: {
-    name: "Sliding Stones",
-    glyph: "▦",
-    how: "One stone is missing. Click a stone in the same row or column as the gap to slide it (and any stones between) into the space. Arrow keys work too.",
-  },
-  swap: {
-    name: "Scattered Shards",
-    glyph: "⇄",
-    how: "The shards are out of place. Click one shard, then another, to swap them. Shards that land in the right place lock in gold.",
-  },
-  swapturn: {
-    name: "Shards of Chaos",
-    glyph: "✶",
-    how: "Shards are both scattered and turned. Click two shards to swap them. Click a selected shard again (or right-click any shard) to turn it a quarter turn.",
-  },
-  turn: {
-    name: "Turning Tiles",
-    glyph: "⟳",
-    how: "Every tile is in place but turned. Click to turn a tile clockwise; right-click (or Shift+click) to turn it counter-clockwise.",
-  },
-  shift: {
-    name: "Tides",
-    glyph: "⇆",
-    how: "Rows and columns wrap around like the tide. Drag a row sideways or a column up and down, or use the arrows at the edges.",
-  },
-  flip: {
-    name: "Mirror Veil",
-    glyph: "◐",
-    how: "Some tiles show their dim, mirrored side. Clicking a tile flips it and the tiles directly above, below, left and right of it. Clear the veil from every tile.",
-  },
-  whirl: {
-    name: "Whirlpool",
-    glyph: "✣",
-    how: "Click a gold pivot to whirl the four tiles around it clockwise. Right-click (or Shift+click) whirls them counter-clockwise.",
-  },
-  rings: {
-    name: "Orrery Rings",
-    glyph: "◎",
-    how: "Click a ring to turn it clockwise; right-click, Shift+click or the direction toggle turns it the other way. The mouse wheel works too. On linked seals, every ring drags the next ring outward in the opposite direction.",
-  },
-  ziggurat: {
-    name: "Stepped Seal",
-    glyph: "◫",
-    how: "Square terraces turn a quarter at a time. Click a terrace to turn it clockwise, right-click to turn it back. On linked seals, each terrace drags the next one outward.",
-  },
-};
-
-
+(function () {
+  const POLE = ((window.POLES = window.POLES || {}).dark = { id: "dark" });
 /* ---------------- Words ----------------
    Same masked structure as the original game:
      realm.epigraph   one line on the cabinet chart
@@ -61,21 +13,21 @@ window.PUZZLE_TYPES = {
    Tone: unflinching but never glamorous. These were people (or the shadows people cast in fiction);
    the game remembers them whole, it does not recommend them. */
 
-window.PROLOGUE = [
+POLE.PROLOGUE = [
   "The Greeks had one word for medicine and poison: pharmakon. They did not think that was a contradiction. They thought it was a warning.",
   "Long after the first jar, somebody made a second one. A physician's jar, glazed and labelled, for remedies. Every remedy went in. Every remedy, given enough time and enough want, became a hunger.",
   "Then the lid slipped, as lids do. The hungers got out and broke, and each piece hid inside a face: a poet, a gangster, a detective who never lived, a countess who did.",
   "I stayed under the lip, which is where I usually am. My name is Elpis. Put the pieces back with me, Keeper. Not to judge anyone. To see them whole.",
 ];
 
-window.EPILOGUE = [
+POLE.EPILOGUE = [
   "The last shard slides home. The jar is whole again, and for the first time the label tells the truth.",
   "A green hour, a poppy, a white leaf, a curl of smoke, a laughing gas, a monkey gland, a hunger in a doorway. Every one of them began as a cure for something. Every one of them asked for a little more.",
   "The people in these pictures were not warnings. They were people. Some got free and some did not, and most were braver than the stories told about them.",
   "And I remain. I always remain. That is what I am for. If the hunger is yours, Keeper, say so out loud to someone. Somebody will hear.",
 ];
 
-window.REALMS = [
+POLE.REALMS = [
   {
     id: "vine",
     name: "The Vine",
@@ -386,3 +338,4 @@ window.REALMS = [
     ],
   },
 ];
+})();

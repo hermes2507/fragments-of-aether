@@ -217,7 +217,7 @@
     }, dur * 1000 + 200);
   }
   function apply() {
-    if (!unlocked || !ctx()) return;
+    if (!unlocked || !ctx() || !want.id) return; // nothing chosen yet (e.g. woken while the bright face is showing)
     const { id, phase } = want;
     if (stats.fallback) return applyFallback();
     if (cur && cur.id === id) { shape(cur, phase); return; }
@@ -264,7 +264,7 @@
   }
   const sfxRoot = () => (THEMES[want.id] || THEMES.apothecary).sfx;
 
-  window.Music = {
+  window.MusicDark = {
     ctx,
     themes: Object.keys(THEMES),
     phases: Object.keys(PHASES),
@@ -282,6 +282,8 @@
       enabled = !!on;
       if (ac) master.gain.setTargetAtTime(enabled ? volume : 0, ac.currentTime, 0.25);
       if (stats.fallback) applyFallback();
+      else if (!enabled && cur) { fadeOut(cur, 1); cur = null; } // asleep (music off, or the jar turned to the light): stop the tape
+      else if (enabled && want.id) apply();
     },
     setVolume(v) { volume = v; if (ac && enabled) master.gain.setTargetAtTime(v, ac.currentTime, 0.2); if (stats.fallback) applyFallback(); },
     setSfxEnabled(on) { sfxOn = !!on; },
@@ -304,5 +306,5 @@
     get phase() { return cur && !cur.fading ? cur.phase : null; },
     get wanted() { return Object.assign({}, want); },
   };
-  if (/[?&]debug\b/.test(location.search)) { window.Music._master = () => master; window.Music._glitch = (k) => { glitch(cur, k); return cur ? cur.lastGlitch : null; }; window.Music._voice = () => cur; }
+  if (/[?&]debug\b/.test(location.search)) { window.MusicDark._master = () => master; window.MusicDark._glitch = (k) => { glitch(cur, k); return cur ? cur.lastGlitch : null; }; window.MusicDark._voice = () => cur; }
 })();

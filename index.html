@@ -1,16 +1,17 @@
 <!doctype html>
-<html lang="en" data-world="light">
+<html lang="en" data-pole="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Fragments of Aether</title>
-  <meta name="description" content="A mythic puzzle voyage across the skies of the world, built from NASA and public-domain imagery.">
+  <title>Pharmakon</title>
+  <meta name="description" content="Pharmakon: a picture-puzzle game about remedy and poison. One jar with two faces: the bright face of myth and hope, the dark face of hunger. Public-domain images; live and broken music. Beta.">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/duality.css">
 </head>
 <body data-screen="title">
   <canvas id="sky" aria-hidden="true"></canvas>
+  <!-- Text inside .pl shows on the bright (light) face, .pd on the dark face. -->
 
   <!-- TITLE -->
   <section id="title" class="screen active">
@@ -20,41 +21,43 @@
         <path class="t-jar" d="M-10 -28H10M-8 -28V-20C-8 -16 -22 -12 -22 4C-22 20 -12 30 0 30C12 30 22 20 22 4C22 -12 8 -16 8 -20V-28M-8 -20C-18 -22 -24 -16 -20 -10M8 -20C18 -22 24 -16 20 -10"/>
         <circle cy="-36" r="3" class="t-star"/>
       </svg>
-      <div class="kicker">A Wayfinder's Puzzle Odyssey</div>
-      <h1><span>The</span>Fragments<span>of</span>Aether</h1>
-      <p class="tagline">Twenty-seven sealed shards. Seven realms. One sky.</p>
+      <div class="kicker">A puzzle game of remedy and poison <span class="beta">Beta</span></div>
+      <h1 class="glitch">Pharmakon<span class="pl">the bright face</span><span class="pd">the dark face</span></h1>
+      <p class="tagline">Fifty-four sealed shards. Seven cabinets, each with two faces. One jar.</p>
       <div class="menu">
-        <button class="btn primary" id="btn-begin">Begin the voyage</button>
+        <button class="btn primary" id="btn-begin">Open the jar</button>
         <button class="btn" id="btn-continue" hidden>Continue</button>
         <button class="btn ghost" id="btn-prologue">Prologue</button>
         <button class="btn ghost" id="btn-codex">Codex &amp; settings</button>
-        <button class="btn ghost" id="btn-credits">Image credits</button>
+        <button class="btn ghost" id="btn-credits">Image &amp; music credits</button>
       </div>
       <p id="title-progress" class="muted"></p>
+      <blockquote class="kybalion"><p id="kyb-polarity"></p><cite class="kyb-src"></cite></blockquote>
+      <p class="beta-note"><b>Still in beta.</b> The bright face plays music generated live in your browser; the dark face plays Creative Commons tracks broken live. The pictures are public-domain photographs and artworks, waiting for a generative picture engine of their own.</p>
     </div>
   </section>
 
   <!-- STORY -->
   <section id="story" class="screen"><div id="story-card" class="card story-card"></div></section>
 
-  <!-- ATLAS -->
+  <!-- ATLAS / WHEEL -->
   <section id="atlas" class="screen">
     <header class="bar">
       <button class="btn ghost sm" data-home>☰ Menu</button>
-      <div class="bar-title"><span class="kicker">The Astrolabe Atlas</span><span>Choose your voyage</span></div>
+      <div class="bar-title"><span class="kicker"><span class="pl">The Astrolabe Atlas</span><span class="pd">The Apothecary's Wheel</span></span><span><span class="pl">Choose your voyage</span><span class="pd">Choose a cabinet</span></span></div>
       <div id="atlas-stats" class="stats-pill"></div>
     </header>
     <div class="atlas-wrap">
-      <svg id="atlas-svg" viewBox="-500 -500 1000 1000" role="group" aria-label="Realms of the world"></svg>
+      <svg id="atlas-svg" viewBox="-500 -500 1000 1000" role="group" aria-label="Cabinets of the jar"></svg>
     </div>
   </section>
 
-  <!-- REALM / CAMPAIGN -->
+  <!-- CABINET / CAMPAIGN -->
   <section id="realm" class="screen">
     <div class="realm-bg" aria-hidden="true"></div>
     <header class="bar">
-      <button class="btn ghost sm" id="btn-atlas-from-realm">← Atlas</button>
-      <div class="bar-title"><span class="kicker">Campaign</span><span>Voyage chart</span></div>
+      <button class="btn ghost sm" id="btn-atlas-from-realm">← <span class="pl">Atlas</span><span class="pd">Wheel</span></button>
+      <div class="bar-title"><span class="kicker"><span class="pl">Realm</span><span class="pd">Cabinet</span></span><span><span class="pl">Voyage chart</span><span class="pd">The shelf</span></span></div>
       <div></div>
     </header>
     <div class="realm-layout">
@@ -62,14 +65,14 @@
         <div id="realm-head" class="realm-head"></div>
         <div id="realm-lore" class="lore"></div>
       </aside>
-      <div class="voyage-wrap"><svg id="voyage-svg" role="group" aria-label="Seals in this realm"></svg></div>
+      <div class="voyage-wrap"><svg id="voyage-svg" role="group" aria-label="Seals in this cabinet"></svg></div>
     </div>
   </section>
 
   <!-- PLAY -->
   <section id="play" class="screen">
     <header class="bar">
-      <button class="btn ghost sm" id="btn-leave">← Voyage</button>
+      <button class="btn ghost sm" id="btn-leave">← <span class="pl">Voyage</span><span class="pd">Cabinet</span></button>
       <div class="bar-title" id="play-title"></div>
       <div class="hud">
         <div><small>Moves</small><b id="moves">0</b></div>
@@ -102,17 +105,29 @@
   <section id="codex" class="screen">
     <header class="bar">
       <button class="btn ghost sm" data-home>← Menu</button>
-      <div class="bar-title"><span class="kicker">The Wayfinder's</span><span>Codex</span></div><div></div>
+      <div class="bar-title"><span class="kicker">The <span class="pl">Wayfinder's</span><span class="pd">Keeper's</span></span><span>Codex</span></div><div></div>
     </header>
     <div class="page">
+      <div class="card settings polarity-card">
+        <h3>The two faces</h3>
+        <p>The jar has a bright face and a dark face. On the bright face, seven realms of sky-myth and the remedy; on the dark face, seven cabinets of hunger, from the oldest depressant to modern body-hacking. Each cabinet is the same place seen from its two poles, with the same seals in the same order. The sun-and-moon button turns the jar without losing your place.</p>
+        <blockquote class="kybalion"><p id="kyb-rhythm"></p><cite class="kyb-src"></cite></blockquote>
+        <p><b>Quantum pairs (⚛).</b> Seven seals are entangled with their twin on the other face. Whichever twin you play first fixes the scramble, and the other inherits it. While playing, <i>Observe the twin</i> shows the other face's picture on the same board. Breaking one twin unseals the other, even past a locked cabinet. The jar is whole only when both faces are.</p>
+      </div>
       <div id="codex-list" class="codex-list"></div>
       <div class="card settings">
         <h3>Settings</h3>
-        <label><input type="checkbox" id="opt-music"> Ambient music</label>
+        <label><input type="checkbox" id="opt-music"> Music (live on the bright face, broken on the dark)</label>
         <label class="vol">Music volume <input type="range" id="opt-music-vol" min="0" max="100" step="1"></label>
         <label><input type="checkbox" id="opt-sound"> Sound effects</label>
-        <label><input type="checkbox" id="opt-unlock"> Explorer mode (unlock every realm and seal)</label>
+        <label><input type="checkbox" id="opt-unlock"> Explorer mode (unlock every cabinet and seal, on both faces)</label>
         <button class="btn ghost sm" id="opt-reset">Erase progress</button>
+      </div>
+      <div class="card settings">
+        <h3>About this game</h3>
+        <p><b>Pharmakon is in beta.</b> It still needs a <b>generative music engine</b> that can move between the two faces (today the bright face is synthesised live and the dark face breaks fixed Creative Commons recordings in real time) and a <b>generative picture engine</b> (today every image is a public-domain photograph or artwork from Wikimedia Commons).</p>
+        <p>It is a game about myth, history and fiction, not advice. Nothing here describes how to use any substance.</p>
+        <p class="help-note">If you or someone close to you is struggling with drugs or alcohol, help is free and confidential. In the U.S., call SAMHSA's National Helpline at <b>1-800-662-4357</b> (24/7). Elsewhere, <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a> lists services by country.</p>
       </div>
     </div>
   </section>
@@ -121,26 +136,35 @@
   <section id="credits" class="screen">
     <header class="bar">
       <button class="btn ghost sm" data-home>← Menu</button>
-      <div class="bar-title"><span class="kicker">Sources of light</span><span>Image credits</span></div><div></div>
+      <div class="bar-title"><span class="kicker">Sources</span><span>Image &amp; music credits</span></div><div></div>
     </header>
     <div class="page">
       <div id="credits-end" class="card end-card" hidden>
-        <h2>The Vessel is whole.</h2>
-        <p class="lore">Thank you for sailing, Wayfinder. Every image you restored is part of humanity's shared heritage. Here is where each one came from.</p>
+        <h2>The jar is whole.</h2>
+        <p class="lore">Thank you, <span class="pl">Wayfinder</span><span class="pd">Keeper</span>. Every myth and every face you restored belongs to our shared heritage, and every track to the commons. Here is where each one came from.</p>
+        <p class="help-note">If the hunger is yours, help is free and confidential: SAMHSA's National Helpline, <b>1-800-662-4357</b> (U.S., 24/7), or <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a> elsewhere.</p>
       </div>
       <div class="card">
-        <p class="lore">Every image in this game is in the <b>public domain</b>. They are works of NASA (which, as works of the U.S. Government, are not copyrighted) or artworks whose copyrights expired long ago. Each was checked through Wikimedia Commons' licence metadata. <i>The Fragments of Aether</i> is an original game in the classic picture-puzzle genre.</p>
+        <p class="lore">Every image in this game is in the <b>public domain</b> (or CC0): NASA photographs (U.S. Government works), artworks and photographs whose copyrights expired long ago, and photographs their authors gave to the public. Each was checked through Wikimedia Commons' licence metadata.</p>
+        <p class="lore">The bright face's music is <b>original</b>, synthesised live in your browser with the Web Audio API; there are no recordings. Every dark-face track is by <b>Kevin MacLeod</b> under a <b>Creative Commons Attribution</b> licence, from Wikimedia Commons. <i>Changes:</i> each recording was trimmed and loudness-normalised, and is then broken live in your browser (slowed or sped up, filtered, bit-crushed, stuttered, reversed and echoed). Those changes are ours, not the composer's.</p>
+        <p class="lore"><i>Pharmakon</i> is an original game in the classic picture-puzzle genre. It joins two earlier games, <i>The Fragments of Aether</i> (now its bright face) and the first <i>Pharmakon</i> (now its dark face). The Hermetic passages are from <i>The Kybalion</i> (1908), which is in the public domain.</p>
       </div>
       <div id="credits-list" class="credits-list"></div>
+      <h2 class="credits-h">Music</h2>
+      <div id="music-list" class="credits-list music-list"></div>
     </div>
   </section>
 
   <div id="modal" class="modal" role="dialog" aria-modal="true"><div id="modal-card" class="card modal-card"></div></div>
-  <button id="music-toggle" class="music-toggle" aria-pressed="true" title="Music on/off" aria-label="Toggle ambient music"><span class="on-i">♪</span><span class="off-i">♪̸</span></button>
+  <button id="music-toggle" class="music-toggle" aria-pressed="true" title="Music on/off" aria-label="Toggle music"><span class="on-i">♪</span><span class="off-i">♪̸</span></button>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="js/data-light.js"></script>
+  <script src="js/data-dark.js"></script>
   <script src="js/data.js"></script>
   <script src="js/credits.js"></script>
+  <script src="js/music-light.js"></script>
+  <script src="js/music-dark.js"></script>
   <script src="js/music.js"></script>
   <script src="js/puzzles.js"></script>
   <script src="js/duality.js"></script>

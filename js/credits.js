@@ -1,4 +1,4 @@
-/* Generated from assets/credits.json (Wikimedia Commons metadata). */
+/* generated from assets/credits.json, see docs/DEVELOPER.md */
 window.CREDITS = {
  "kemet-nile": {
   "id": "kemet-nile",
@@ -7,7 +7,9 @@ window.CREDITS = {
   "credit": "This image or video was catalogued by Lyndon B. Johnson Space Center of the United States National Aeronautics and Space Administration (NASA) under Photo ID: iss072e905240.",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Egypt%27s_Nile_Delta_region_(iss072e905240).jpg",
-  "date": "Taken on 22 March 2025"
+  "date": "Taken on 22 March 2025",
+  "kind": "image",
+  "pole": "light"
  },
  "kemet-nut": {
   "id": "kemet-nut",
@@ -16,7 +18,9 @@ window.CREDITS = {
   "credit": "What Life Was Like on the Banks of the Nile, edited by Denise Dersin",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Geb,_Nut,_Shu.jpg",
-  "date": "Photograph published 1997; artwork created c. 950 BCE"
+  "date": "Photograph published 1997; artwork created c. 950 BCE",
+  "kind": "image",
+  "pole": "light"
  },
  "kemet-judgement": {
   "id": "kemet-judgement",
@@ -25,7 +29,9 @@ window.CREDITS = {
   "credit": "http://www.britishmuseum.org/explore/highlights/highlight_objects/aes/p/page_from_the_book_of_the_dead.aspx, https://www.webcitation.org/63ZdUemZU",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:The_judgement_of_the_dead_in_the_presence_of_Osiris_(cropped).jpg",
-  "date": "circa 1275 BCE"
+  "date": "circa 1275 BCE",
+  "kind": "image",
+  "pole": "light"
  },
  "kemet-sun": {
   "id": "kemet-sun",
@@ -34,7 +40,9 @@ window.CREDITS = {
   "credit": "http://sdo.gsfc.nasa.gov/assets/img/browse/2010/08/19/20100819_003221_4096_0304.jpg",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg",
-  "date": "2010-08-19 00:32:21"
+  "date": "2010-08-19 00:32:21",
+  "kind": "image",
+  "pole": "light"
  },
  "norse-iceland": {
   "id": "norse-iceland",
@@ -43,7 +51,9 @@ window.CREDITS = {
   "credit": "This image or video was catalogued by Goddard Space Flight Center of the United States National Aeronautics and Space Administration (NASA) under Photo ID: 2019-02-14.",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Iceland_(MODIS_2019-02-14).jpg",
-  "date": "Taken on 10 February 2019"
+  "date": "Taken on 10 February 2019",
+  "kind": "image",
+  "pole": "light"
  },
  "norse-yggdrasil": {
   "id": "norse-yggdrasil",
@@ -52,7 +62,9 @@ window.CREDITS = {
   "credit": "Wägner, Wilhelm (1886). Asgard and the gods. London: Swan Sonnenschein, Le Bas &amp; Lowrey. Page 27.",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:The_Ash_Yggdrasil_by_Friedrich_Wilhelm_Heine.jpg",
-  "date": "Published in 1886."
+  "date": "Published in 1886.",
+  "kind": "image",
+  "pole": "light"
  },
  "norse-odin": {
   "id": "norse-odin",
@@ -61,7 +73,9 @@ window.CREDITS = {
   "credit": "for Our Fathers' Godsaga by Viktor Rydberg",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Odin_and_Sleipnir_-_John_Bauer.jpg",
-  "date": ""
+  "date": "",
+  "kind": "image",
+  "pole": "light"
  },
  "norse-aurora": {
   "id": "norse-aurora",
@@ -70,7 +84,9 @@ window.CREDITS = {
   "credit": "https://twitter.com/Astro2fish/status/884886605407727616 (direct link)",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:ISS-52_Aurora_australis_above_Antarctica.jpg",
-  "date": "Taken on 25 June 2017, 12:09"
+  "date": "Taken on 25 June 2017, 12:09",
+  "kind": "image",
+  "pole": "light"
  },
  "maya-yucatan": {
   "id": "maya-yucatan",
@@ -79,7 +95,9 @@ window.CREDITS = {
   "credit": "This image or video was catalogued by Goddard Space Flight Center of the United States National Aeronautics and Space Administration (NASA) under Photo ID: 2016-05-20.",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Yucatan_Peninsula_(MODIS_2016-05-20).jpg",
-  "date": "Taken on 5 May 2016"
+  "date": "Taken on 5 May 2016",
+  "kind": "image",
+  "pole": "light"
  },
  "maya-codex": {
   "id": "maya-codex",
@@ -88,7 +106,9 @@ window.CREDITS = {
   "credit": "Unknown sourceUnknown source; file originally uploaded to the Polish-language Wikipedia by Adamt",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Dresden_codex,_page_2.jpg",
-  "date": "Unknown date"
+  "date": "Unknown date",
+  "kind": "image",
+  "pole": "light"
  },
  "maya-venus": {
   "id": "maya-venus",
@@ -97,7 +117,9 @@ window.CREDITS = {
   "credit": "https://solarsystem.nasa.gov/resources/2524/newly-processed-views-of-venus-from-mariner-10/",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Venus_from_Mariner_10.jpg",
-  "date": "1974-02-07"
+  "date": "1974-02-07",
+  "kind": "image",
+  "pole": "light"
  },
  "maya-galaxy": {
   "id": "maya-galaxy",
@@ -106,7 +128,9 @@ window.CREDITS = {
   "credit": "http://photojournal.jpl.nasa.gov/jpeg/PIA03653.jpg",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Galactic_Center_Of_Milky_Way..jpg",
-  "date": "2006-01-10"
+  "date": "2006-01-10",
+  "kind": "image",
+  "pole": "light"
  },
  "deva-manthan": {
   "id": "deva-manthan",
@@ -115,7 +139,9 @@ window.CREDITS = {
   "credit": "https://www.britishmuseum.org/collection/object/A_2007-3005-7",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Sagar_manthan_(painting)_circa_1820.jpg",
-  "date": "circa 1820date QS:P571,+1820-00-00T00:00:00Z/9,P1480,Q572790"
+  "date": "circa 1820date QS:P571,+1820-00-00T00:00:00Z/9,P1480,Q572790",
+  "kind": "image",
+  "pole": "light"
  },
  "deva-milkyway": {
   "id": "deva-milkyway",
@@ -124,7 +150,9 @@ window.CREDITS = {
   "credit": "http://photojournal.jpl.nasa.gov/catalog/PIA12348 See also http://www.spacetelescope.org/images/opo0928a/ and http://hubblesite.org/newscenter/archive/releases/2009/28/image/a/",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Center_of_the_Milky_Way_Galaxy_IV_%E2%80%93_Composite.jpg",
-  "date": "2009-11-10"
+  "date": "2009-11-10",
+  "kind": "image",
+  "pole": "light"
  },
  "deva-saturn": {
   "id": "deva-saturn",
@@ -133,7 +161,9 @@ window.CREDITS = {
   "credit": "File:Saturn_during_Equinox.jpg",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox_(rot45).jpg",
-  "date": "2008-07-23"
+  "date": "2008-07-23",
+  "kind": "image",
+  "pole": "light"
  },
  "deva-jupiter": {
   "id": "deva-jupiter",
@@ -142,7 +172,9 @@ window.CREDITS = {
   "credit": "http://www.spacetelescope.org/images/heic1410a/ or http://hubblesite.org/newscenter/archive/releases/2014/24/image/b/ (Archive)",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg",
-  "date": "2014-04-21"
+  "date": "2014-04-21",
+  "kind": "image",
+  "pole": "light"
  },
  "tian-change": {
   "id": "tian-change",
@@ -151,7 +183,9 @@ window.CREDITS = {
   "credit": "The Moon Goddess Chang E. New York: The Metropolitan Museum of Art.",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:The_Moon_Goddess_Chang_E_-_Unidentified_artist,_after_Tang_Yin.jpg",
-  "date": "Ming dynasty (1368–1644)"
+  "date": "Ming dynasty (1368–1644)",
+  "kind": "image",
+  "pole": "light"
  },
  "tian-moon": {
   "id": "tian-moon",
@@ -160,7 +194,9 @@ window.CREDITS = {
   "credit": "http://apod.nasa.gov/apod/ap110303.html (see also http://lroc.sese.asu.edu/posts/293)",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO.jpg",
-  "date": "2010-12"
+  "date": "2010-12",
+  "kind": "image",
+  "pole": "light"
  },
  "tian-banner": {
   "id": "tian-banner",
@@ -169,7 +205,9 @@ window.CREDITS = {
   "credit": "This image has been extracted from another file",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Mawangdui_silk_banner_from_tomb_no1_(cropped_-_Heaven_part).jpg",
-  "date": "circa 168 BCdate QS:P,-0168-00-00T00:00:00Z/9,P1480,Q5727902"
+  "date": "circa 168 BCdate QS:P,-0168-00-00T00:00:00Z/9,P1480,Q5727902",
+  "kind": "image",
+  "pole": "light"
  },
  "tian-crab": {
   "id": "tian-crab",
@@ -178,7 +216,9 @@ window.CREDITS = {
   "credit": "A Giant Hubble Mosaic of the Crab Nebula",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Crab_Nebula.jpg",
-  "date": "2005-12-01"
+  "date": "2005-12-01",
+  "kind": "image",
+  "pole": "light"
  },
  "moana-islands": {
   "id": "moana-islands",
@@ -187,7 +227,9 @@ window.CREDITS = {
   "credit": "http://earthobservatory.nasa.gov/IOTD/view.php?id=82975",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:ISS-38_Hawaiian_Island_chain.jpg",
-  "date": "2014-01-18"
+  "date": "2014-01-18",
+  "kind": "image",
+  "pole": "light"
  },
  "moana-fleet": {
   "id": "moana-fleet",
@@ -196,7 +238,9 @@ window.CREDITS = {
   "credit": "UK Ministry of Defence",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Hodges_War_Boats_1774.jpg",
-  "date": "1774date QS:P571,+1774-00-00T00:00:00Z/9"
+  "date": "1774date QS:P571,+1774-00-00T00:00:00Z/9",
+  "kind": "image",
+  "pole": "light"
  },
  "moana-pleiades": {
   "id": "moana-pleiades",
@@ -205,7 +249,9 @@ window.CREDITS = {
   "credit": "https://hubblesite.org/contents/media/images/2004/20/1562-Image.html?Topic=104-stars-and-nebulas&amp;keyword=pleiades (TIF image link)",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Pleiades_large.jpg",
-  "date": "2004-06-01"
+  "date": "2004-06-01",
+  "kind": "image",
+  "pole": "light"
  },
  "moana-bigisland": {
   "id": "moana-bigisland",
@@ -214,7 +260,9 @@ window.CREDITS = {
   "credit": "http://spaceflight.nasa.gov/gallery/images/station/crew-30/html/iss030e019053.html",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:ISS-30_Big_Island_of_Hawaii.jpg",
-  "date": "2011-12-29"
+  "date": "2011-12-29",
+  "kind": "image",
+  "pole": "light"
  },
  "elpis-pandora": {
   "id": "elpis-pandora",
@@ -223,7 +271,9 @@ window.CREDITS = {
   "credit": "Art Renewal Center",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:John_William_Waterhouse_-_Pandora,_1896.jpg",
-  "date": "1896date QS:P571,+1896-00-00T00:00:00Z/9"
+  "date": "1896date QS:P571,+1896-00-00T00:00:00Z/9",
+  "kind": "image",
+  "pole": "light"
  },
  "elpis-keyhole": {
   "id": "elpis-keyhole",
@@ -232,7 +282,9 @@ window.CREDITS = {
   "credit": "Space Telescope Science Institute - http://hubblesite.org/newscenter/newsdesk/archive/releases/2000/06/",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Keyhole_Nebula_-_Hubble_1999.jpg",
-  "date": "2000-02-03"
+  "date": "2000-02-03",
+  "kind": "image",
+  "pole": "light"
  },
  "elpis-earthrise": {
   "id": "elpis-earthrise",
@@ -241,6 +293,430 @@ window.CREDITS = {
   "credit": "http://www.hq.nasa.gov/office/pao/History/alsj/a410/AS8-14-2383HR.jpg",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg",
-  "date": "Taken on 24 December 1968, 16:40 UTC[10]"
+  "date": "Taken on 24 December 1968, 16:40 UTC[10]",
+  "kind": "image",
+  "pole": "light"
+ },
+ "vine-poe": {
+  "id": "vine-poe",
+  "kind": "image",
+  "title": "Edgar Allan Poe, circa 1849, restored, squared off",
+  "author": "Unknown photographer (restored by Yann Forget and Adam Cuerden)",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1849-06",
+  "source": "https://commons.wikimedia.org/wiki/File%3AEdgar_Allan_Poe%2C_circa_1849%2C_restored%2C_squared_off.jpg",
+  "file": "File:Edgar Allan Poe, circa 1849, restored, squared off.jpg",
+  "pole": "dark"
+ },
+ "vine-absinthe": {
+  "id": "vine-absinthe",
+  "kind": "image",
+  "title": "In a Café (L'Absinthe)",
+  "author": "Edgar Degas",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1875-1876",
+  "source": "https://commons.wikimedia.org/wiki/File%3AEdgar_Degas_-_In_a_Caf%C3%A9_-_Google_Art_Project_2_cropped_for_absinthe.jpg",
+  "file": "File:Edgar Degas - In a Café - Google Art Project 2 cropped for absinthe.jpg",
+  "pole": "dark"
+ },
+ "vine-london": {
+  "id": "vine-london",
+  "kind": "image",
+  "title": "Portrait photograph of Jack London LOC agc.7a10260",
+  "author": "Genthe, Arnold",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "between 1906 and 1916",
+  "source": "https://commons.wikimedia.org/wiki/File%3APortrait_photograph_of_Jack_London_LOC_agc.7a10260.jpg",
+  "file": "File:Portrait photograph of Jack London LOC agc.7a10260.jpg",
+  "pole": "dark"
+ },
+ "vine-capone": {
+  "id": "vine-capone",
+  "kind": "image",
+  "title": "AlCaponemugshotCPD",
+  "author": "United States Bureau of Prisons",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1931-06-17",
+  "source": "https://commons.wikimedia.org/wiki/File%3AAlCaponemugshotCPD.jpg",
+  "file": "File:AlCaponemugshotCPD.jpg",
+  "pole": "dark"
+ },
+ "poppy-flower": {
+  "id": "poppy-flower",
+  "kind": "image",
+  "title": "Papaver somniferum - Köhler–s Medizinal-Pflanzen-102",
+  "author": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1897",
+  "source": "https://commons.wikimedia.org/wiki/File%3APapaver_somniferum_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-102.jpg",
+  "file": "File:Papaver somniferum - Köhler–s Medizinal-Pflanzen-102.jpg",
+  "pole": "dark"
+ },
+ "poppy-coleridge": {
+  "id": "poppy-coleridge",
+  "kind": "image",
+  "title": "Samuel Taylor Coleridge - AUTHOR OF CHRISTABEL",
+  "author": "Daniel Maclise",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1883",
+  "source": "https://commons.wikimedia.org/wiki/File%3ASamuel_Taylor_Coleridge_-_AUTHOR_OF_CHRISTABEL.png",
+  "file": "File:Samuel Taylor Coleridge - AUTHOR OF CHRISTABEL.png",
+  "pole": "dark"
+ },
+ "poppy-dequincey": {
+  "id": "poppy-dequincey",
+  "kind": "image",
+  "title": "Portrait of Thomas de Quincey",
+  "author": "James Archer",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "no later than 1891",
+  "source": "https://commons.wikimedia.org/wiki/File%3APortrait_of_Thomas_de_Quincey.jpg",
+  "file": "File:Portrait of Thomas de Quincey.jpg",
+  "pole": "dark"
+ },
+ "poppy-holiday": {
+  "id": "poppy-holiday",
+  "kind": "image",
+  "title": "Billie Holiday, Downbeat, New York, N.Y., ca. Feb. 1947 (William P. Gottlieb 04251)",
+  "author": "William P. Gottlieb",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "circa February 1947",
+  "source": "https://commons.wikimedia.org/wiki/File%3ABillie_Holiday%2C_Downbeat%2C_New_York%2C_N.Y.%2C_ca._Feb._1947_%28William_P._Gottlieb_04251%29.jpg",
+  "file": "File:Billie Holiday, Downbeat, New York, N.Y., ca. Feb. 1947 (William P. Gottlieb 04251).jpg",
+  "pole": "dark"
+ },
+ "coca-mariani": {
+  "id": "coca-mariani",
+  "kind": "image",
+  "title": "Vin Mariani, 1894, RP-P-1912-2483",
+  "author": "Jules Chéret",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "date": "1894",
+  "source": "https://commons.wikimedia.org/wiki/File%3AVin_Mariani%2C_1894%2C_RP-P-1912-2483.jpg",
+  "file": "File:Vin Mariani, 1894, RP-P-1912-2483.jpg",
+  "pole": "dark"
+ },
+ "coca-freud": {
+  "id": "coca-freud",
+  "kind": "image",
+  "title": "Freud 1885",
+  "author": "Unknown photographer",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1885",
+  "source": "https://commons.wikimedia.org/wiki/File%3AFreud_1885.jpg",
+  "file": "File:Freud 1885.jpg",
+  "pole": "dark"
+ },
+ "coca-holmes": {
+  "id": "coca-holmes",
+  "kind": "image",
+  "title": "Portrait of Sherlock Holmes by Sidney Paget-Cropped",
+  "author": "Sidney Paget 1860-1908",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1904",
+  "source": "https://commons.wikimedia.org/wiki/File%3APortrait_of_Sherlock_Holmes_by_Sidney_Paget-Cropped.jpg",
+  "file": "File:Portrait of Sherlock Holmes by Sidney Paget-Cropped.jpg",
+  "pole": "dark"
+ },
+ "coca-hyde": {
+  "id": "coca-hyde",
+  "kind": "image",
+  "title": "Richard Mansfield as Dr. Jekyll and Mr. Hyde LCCN96511898",
+  "author": "Pach Brothers (Firm)",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1885",
+  "source": "https://commons.wikimedia.org/wiki/File%3ARichard_Mansfield_as_Dr._Jekyll_and_Mr._Hyde_LCCN96511898.jpg",
+  "file": "File:Richard Mansfield as Dr. Jekyll and Mr. Hyde LCCN96511898.jpg",
+  "pole": "dark"
+ },
+ "smoke-caterpillar": {
+  "id": "smoke-caterpillar",
+  "kind": "image",
+  "title": "Alice 05a-1116x1492",
+  "author": "Sir John Tenniel",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1865",
+  "source": "https://commons.wikimedia.org/wiki/File%3AAlice_05a-1116x1492.jpg",
+  "file": "File:Alice 05a-1116x1492.jpg",
+  "pole": "dark"
+ },
+ "smoke-baudelaire": {
+  "id": "smoke-baudelaire",
+  "kind": "image",
+  "title": "Charles Baudelaire",
+  "author": "Étienne Carjat",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "circa 1862",
+  "source": "https://commons.wikimedia.org/wiki/File%3A%C3%89tienne_Carjat%2C_Portrait_of_Charles_Baudelaire%2C_circa_1862.jpg",
+  "file": "File:Étienne Carjat, Portrait of Charles Baudelaire, circa 1862.jpg",
+  "pole": "dark"
+ },
+ "smoke-gautier": {
+  "id": "smoke-gautier",
+  "kind": "image",
+  "title": "Théophile Gautier by Nadar c1856-1",
+  "author": "Nadar",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "circa 1856",
+  "source": "https://commons.wikimedia.org/wiki/File%3ATh%C3%A9ophile_Gautier_by_Nadar_c1856-1.jpg",
+  "file": "File:Théophile Gautier by Nadar c1856-1.jpg",
+  "pole": "dark"
+ },
+ "smoke-rimbaud": {
+  "id": "smoke-rimbaud",
+  "kind": "image",
+  "title": "Arthur Rimbaud by Carjat - Musée Arthur Rimbaud",
+  "author": "Étienne Carjat",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1872",
+  "source": "https://commons.wikimedia.org/wiki/File%3AArthur_Rimbaud_by_Carjat_-_Mus%C3%A9e_Arthur_Rimbaud.jpg",
+  "file": "File:Arthur Rimbaud by Carjat - Musée Arthur Rimbaud.jpg",
+  "pole": "dark"
+ },
+ "visions-gillray": {
+  "id": "visions-gillray",
+  "kind": "image",
+  "title": "Scientific researches! - New discoveries in pneumaticks! - or - An experimental lecture on the powers of air LCCN94509819",
+  "author": "James Gillray",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1802",
+  "source": "https://commons.wikimedia.org/wiki/File%3AScientific_researches%21_-_New_discoveries_in_pneumaticks%21_-_or_-_An_experimental_lecture_on_the_powers_of_air_LCCN94509819.jpg",
+  "file": "File:Scientific researches! - New discoveries in pneumaticks! - or - An experimental lecture on the powers of air LCCN94509819.jpg",
+  "pole": "dark"
+ },
+ "visions-davy": {
+  "id": "visions-davy",
+  "kind": "image",
+  "title": "Sir Humphry Davy, Bt (copy after Lawrence, c.1821)",
+  "author": "Thomas Lawrence",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "Unknown date, but author died in 1830",
+  "source": "https://commons.wikimedia.org/wiki/File%3ASir_Humphry_Davy%2C_Bt_by_Sir_Thomas_Lawrence.jpg",
+  "file": "File:Sir Humphry Davy, Bt by Sir Thomas Lawrence.jpg",
+  "pole": "dark"
+ },
+ "visions-ellis": {
+  "id": "visions-ellis",
+  "kind": "image",
+  "title": "Havelock Ellis 30yo",
+  "author": "Stefano Bolognini",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "",
+  "source": "https://commons.wikimedia.org/wiki/File%3AHavelock_Ellis_30yo.JPG",
+  "file": "File:Havelock Ellis 30yo.JPG",
+  "pole": "dark"
+ },
+ "visions-crowley": {
+  "id": "visions-crowley",
+  "kind": "image",
+  "title": "Aleister Crowley, wickedest man in the world",
+  "author": "Aleister Crowley",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1913",
+  "source": "https://commons.wikimedia.org/wiki/File%3AAleister_Crowley%2C_wickedest_man_in_the_world.jpg",
+  "file": "File:Aleister Crowley, wickedest man in the world.jpg",
+  "pole": "dark"
+ },
+ "elixir-brownsequard": {
+  "id": "elixir-brownsequard",
+  "kind": "image",
+  "title": "Brown-sequard",
+  "author": "Haeseler (photographer)",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "circa 1875",
+  "source": "https://commons.wikimedia.org/wiki/File%3ABrown-sequard.jpg",
+  "file": "File:Brown-sequard.jpg",
+  "pole": "dark"
+ },
+ "elixir-voronoff": {
+  "id": "elixir-voronoff",
+  "kind": "image",
+  "title": "Serge Abrahamovitch Voronoff 37126u original",
+  "author": "Bain News Service",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "between 1866 and 1951",
+  "source": "https://commons.wikimedia.org/wiki/File%3ASerge_Abrahamovitch_Voronoff_37126u_original.jpg",
+  "file": "File:Serge Abrahamovitch Voronoff 37126u original.jpg",
+  "pole": "dark"
+ },
+ "elixir-frankenstein": {
+  "id": "elixir-frankenstein",
+  "kind": "image",
+  "title": "Frankenstein1910",
+  "author": "J. Searle Dawley",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1910",
+  "source": "https://commons.wikimedia.org/wiki/File%3AFrankenstein1910.jpg",
+  "file": "File:Frankenstein1910.jpg",
+  "pole": "dark"
+ },
+ "elixir-bathory": {
+  "id": "elixir-bathory",
+  "kind": "image",
+  "title": "Elizabeth Báthory",
+  "author": "Unknown painter (copy of a lost original)",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "17th century",
+  "source": "https://commons.wikimedia.org/wiki/File%3AElizabeth_B%C3%A1thory.jpg",
+  "file": "File:Elizabeth Báthory.jpg",
+  "pole": "dark"
+ },
+ "jar-mephisto": {
+  "id": "jar-mephisto",
+  "kind": "image",
+  "title": "Mephistopheles in the Air",
+  "author": "Eugène Delacroix",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "date": "1828",
+  "source": "https://commons.wikimedia.org/wiki/File%3AEug%C3%A8ne_Delacroix%2C_Mephistopheles_in_the_Air%2C_1828%2C_NGA_79166.jpg",
+  "file": "File:Eugène Delacroix, Mephistopheles in the Air, 1828, NGA 79166.jpg",
+  "pole": "dark"
+ },
+ "jar-orlok": {
+  "id": "jar-orlok",
+  "kind": "image",
+  "title": "Max Schreck as Count Orlok in Nosferatu – Eine Symphonie des Grauens (1922)",
+  "author": "F. W. Murnau",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1922-03-04",
+  "source": "https://commons.wikimedia.org/wiki/File%3AMax_Schreck_as_Count_Orlok_in_Nosferatu_%E2%80%93_Eine_Symphonie_des_Grauens_%281922%29.jpg",
+  "file": "File:Max Schreck as Count Orlok in Nosferatu – Eine Symphonie des Grauens (1922).jpg",
+  "pole": "dark"
+ },
+ "jar-pandora": {
+  "id": "jar-pandora",
+  "kind": "image",
+  "title": "Pandora",
+  "author": "Dante Gabriel Rossetti",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "date": "1871",
+  "source": "https://commons.wikimedia.org/wiki/File%3ADante_Gabriel_Rossetti_-_Pandora.jpg",
+  "file": "File:Dante Gabriel Rossetti - Pandora.jpg",
+  "pole": "dark"
  }
 };
+window.MUSIC_CREDITS = [
+ {
+  "id": "apothecary",
+  "kind": "music",
+  "track": "Peaceful Desolation",
+  "title": "Peaceful Desolation",
+  "author": "Kevin MacLeod",
+  "license": "CC BY 3.0 us",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+  "date": "2012",
+  "source": "https://commons.wikimedia.org/wiki/File%3APeaceful_Desolation_%28Kevin_MacLeod%29_%28ISRC_USUAN1200017%29.oga",
+  "file": "File:Peaceful Desolation (Kevin MacLeod) (ISRC USUAN1200017).oga"
+ },
+ {
+  "id": "vine",
+  "kind": "music",
+  "track": "Night on the Docks (Sax)",
+  "title": "Night on the Docks (Sax)",
+  "author": "Kevin MacLeod",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "date": "Uploaded on Free Music Archive : 2011-07-15",
+  "source": "https://commons.wikimedia.org/wiki/File%3AKevin_MacLeod_-_Night_on_the_Docks_-_Sax.ogg",
+  "file": "File:Kevin MacLeod - Night on the Docks - Sax.ogg"
+ },
+ {
+  "id": "poppy",
+  "kind": "music",
+  "track": "Isolated",
+  "title": "Isolated",
+  "author": "Kevin MacLeod",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "date": "2011-07-15",
+  "source": "https://commons.wikimedia.org/wiki/File%3AKevin_MacLeod_-_Isolated.ogg",
+  "file": "File:Kevin MacLeod - Isolated.ogg"
+ },
+ {
+  "id": "coca",
+  "kind": "music",
+  "track": "Faster Does It",
+  "title": "Faster Does It",
+  "author": "Kevin MacLeod",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "date": "2011-07-15",
+  "source": "https://commons.wikimedia.org/wiki/File%3AKevin_MacLeod_-_Faster_Does_It.ogg",
+  "file": "File:Kevin MacLeod - Faster Does It.ogg"
+ },
+ {
+  "id": "smoke",
+  "kind": "music",
+  "track": "Tea Roots",
+  "title": "Tea Roots",
+  "author": "Kevin MacLeod",
+  "license": "CC BY 3.0 us",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+  "date": "2008",
+  "source": "https://commons.wikimedia.org/wiki/File%3ATea_Roots_%28MacLeod%2C_Kevin%29_%28ISRC_USUAN1100472%29.oga",
+  "file": "File:Tea Roots (MacLeod, Kevin) (ISRC USUAN1100472).oga"
+ },
+ {
+  "id": "visions",
+  "kind": "music",
+  "track": "Psychedelic Crater",
+  "title": "Psychedelic Crater",
+  "author": "Kevin MacLeod",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "date": "2008-04-15",
+  "source": "https://commons.wikimedia.org/wiki/File%3APsychedelic_Crater_%28ISRC_USUAN1100445%29.mp3",
+  "file": "File:Psychedelic Crater (ISRC USUAN1100445).mp3"
+ },
+ {
+  "id": "elixir",
+  "kind": "music",
+  "track": "Ouroboros",
+  "title": "Ouroboros",
+  "author": "Kevin MacLeod",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "date": "2014-01-19",
+  "source": "https://commons.wikimedia.org/wiki/File%3AOuroboros_%28ISRC_USUAN1400007%29.mp3",
+  "file": "File:Ouroboros (ISRC USUAN1400007).mp3"
+ },
+ {
+  "id": "jar",
+  "kind": "music",
+  "track": "Rites",
+  "title": "Rites",
+  "author": "Kevin MacLeod",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "date": "2014-11-19",
+  "source": "https://commons.wikimedia.org/wiki/File%3AKevin_MacLeod_-_Rites.ogg",
+  "file": "File:Kevin MacLeod - Rites.ogg"
+ }
+];

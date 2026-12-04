@@ -1,4 +1,4 @@
-# The Fragments of Aether: Developer Guide
+# Pharmakon: Developer Guide
 
 How the game is put together, how to extend it, and what is still pending.
 
@@ -8,7 +8,8 @@ How the game is put together, how to extend it, and what is still pending.
 - [Content: realms and levels](#content-realms-and-levels-jsdatajs)
 - [Puzzle engines](#puzzle-engines-jspuzzlesjs)
 - [App flow and save data](#app-flow-and-save-data-jsappjs)
-- [Ambient music](#ambient-music-jsmusicjs)
+- [Music: two engines](#music-two-engines-jsmusicjs)
+- [Duality: the two faces and quantum pairs](#duality-the-two-faces-and-quantum-pairs-jsdualityjs)
 - [Images and licensing](#images-and-licensing)
 - [Testing](#testing)
 - [Pending](#pending)
@@ -20,7 +21,6 @@ How the game is put together, how to extend it, and what is still pending.
 Plain HTML/CSS/JS with no build step and no runtime dependencies. Fonts are self-hosted in `assets/fonts/` (SIL OFL), so the game works fully offline.
 
 ```sh
-cd PuzzlePandora
 python3 -m http.server 8000      # then open http://127.0.0.1:8000/
 ```
 
@@ -33,14 +33,20 @@ Opening `index.html` directly (`file://`) also works, because every script is a 
 | `index.html` | All screens as `<section class="screen">`, the modal, the toast and the music toggle. Loads the scripts in dependency order. |
 | `css/fonts.css` | `@font-face` rules for the self-hosted Cinzel and Cormorant Garamond fonts. |
 | `css/style.css` | Visual identity: design tokens on `:root`, per-realm accent through `--realm` / `--realm2`, the responsive breakpoint at 900px. |
-| `js/data.js` | Content: `PUZZLE_TYPES`, `PROLOGUE`, `EPILOGUE`, `REALMS` (lore and level definitions). |
-| `js/credits.js` | `window.CREDITS`, generated from `assets/credits.json`. |
-| `js/music.js` | `window.Music`, the generative ambient score engine. |
+| `js/data-light.js` | The bright face: `PUZZLE_TYPES` (shared) and `POLES.light` = `{ PROLOGUE, EPILOGUE, REALMS }` (the sky myths). |
+| `js/data-dark.js` | The dark face: `POLES.dark` = `{ PROLOGUE, EPILOGUE, REALMS }` (the hungers). |
+| `js/data.js` | The whole jar: `FACES`, `KYBALION`, the game's `PROLOGUE`, the both-faces ending `WHOLE`, and one polarity page appended to every cabinet's intro (plus `twinName`). |
+| `js/credits.js` | `window.CREDITS` (images) and `window.MUSIC_CREDITS` (tracks), generated from `assets/credits.json`. |
+| `js/music-light.js` | `window.MusicLight`, the bright face's live generative synth. |
+| `js/music-dark.js` | `window.MusicDark`, the dark face's broken-tape engine (CC recordings broken live). |
+| `js/music.js` | `window.Music`, one API over both engines; `setPole()` hands the score over. |
 | `js/puzzles.js` | `window.Puzzles`, the puzzle engines, the factory and the par calculator. |
-| `js/duality.js`, `css/duality.css` | `window.Duality`: the light/dark crossing and quantum pairs, shared verbatim with Pharmakon. |
-| `js/app.js` | Screens, campaign flow, atlas and realm maps, save data, sound effects (`window.Sound`), starfield. |
-| `assets/img/*.jpg` | 27 puzzle images, 1000×1000, named `<realm>-<slug>.jpg`. |
-| `assets/credits.json` | Licence metadata for every image (source of truth for credits). |
+| `js/duality.js`, `css/duality.css` | `window.Duality`: the toggle, the turning veil, the quantum pairs and their shared scrambles. |
+| `js/app.js` | Screens, both faces (`setPole`, `turn`), campaign flow, atlas/wheel and cabinet charts, save data, sound effects (`window.Sound`), starfield. |
+| `assets/img/*.jpg` | 54 puzzle images (27 per face), 1000×1000, named `<cabinet>-<slug>.jpg`. |
+| `assets/music/*.mp3` | 8 dark-face tracks at 96 kbps, about 1–2 minutes each. |
+| `assets/credits.json` | Licence metadata for every image (with its `pole`) and track (source of truth for credits). |
+| `pharmakon/index.html` | Redirect from the first Pharmakon's address to `../index.html?pole=dark`. |
 | `assets/fonts/` | woff2 font files plus `OFL.txt` (their licence). |
 | `tests/run.mjs` | End-to-end test suite (headless Chrome over the DevTools protocol, no npm dependencies). |
 
@@ -49,15 +55,19 @@ Opening `index.html` directly (`file://`) also works, because every script is a 
 The scripts load in this order and talk only through globals:
 
 ```
-data.js  →  credits.js  →  music.js  →  puzzles.js  →  app.js
-REALMS      CREDITS         Music         Puzzles        (wires everything, init on DOMContentLoaded)
+data-light.js → data-dark.js → data.js → credits.js → music-light.js → music-dark.js → music.js → puzzles.js → duality.js → app.js
+POLES.light     POLES.dark      PROLOGUE…   CREDITS       MusicLight        MusicDark        Music      Puzzles       Duality       (init on DOMContentLoaded)
 ```
 
+- **Two faces, one app.** `setPole("light"|"dark")` in app.js swaps the `REALMS` the app reads (also exposed as `window.REALMS`), sets `<html data-pole>` (palette in CSS, `.pl`/`.pd` text in HTML), hands the score to that face's engine and saves the pole. `turn()` does this under the veil and then `land()`s on the same place (`whereAmI()`: title, atlas, codex, credits, cabinet chart, or seal briefing) on the other face.
+
 - **One screen at a time.** `show(name)` toggles `.active` on a `<section>`, sets `body[data-screen]` and calls `Music.setScene(theme, musicPhase(name))`.
-- **Realm theming.** `setRealmTheme(realm|null)` sets the CSS accent variables and the current music theme. Pass `null` for the neutral "cosmos" look (menus, atlas, credits).
+- **Realm theming.** `setRealmTheme(realm|null)` sets the CSS accent variables and the current music theme. Pass `null` for the neutral look (menus, atlas, credits): theme `cosmos` on the bright face, `apothecary` on the dark.
 - **Engines are DOM-agnostic.** The app gives an engine a host element, an image URL, params and callbacks, and the engine owns everything inside the host.
 
-## Content: realms and levels (`js/data.js`)
+## Content: cabinets and levels (`js/data-light.js`, `js/data-dark.js`)
+
+Both faces use the same format. Seal *k* of cabinet *i* must have the same `type` and `params` on both faces (the test suite checks this), and the realm `id`s must be unique across faces (they are also save keys and music theme ids).
 
 ```js
 {
@@ -187,20 +197,26 @@ Title ─► Prologue (first time) ─► Atlas ─► Realm intro (first time) 
                                     (finale ► Epilogue ► Credits)
 ```
 
-**Unlocking**
-- `realmUnlocked(i)` is true when the previous realm is complete or Explorer mode is on.
-- `levelUnlocked(ri, li)` is true when the previous level in the same realm is done.
+Each face's finale leads to that face's epilogue; when both faces are complete, the `WHOLE` ending follows before the credits.
 
-**Save data** (`localStorage["vessel-of-skies-v1"]`, every access wrapped in try/catch):
+**Unlocking** (per face)
+- `realmUnlocked(i)` is true when the previous cabinet on this face is complete or Explorer mode is on.
+- `levelUnlocked(ri, li)` is true when the previous seal is done, or when the seal's quantum twin is broken on the other face.
+- `realmOpen(i)` also lets you enter a cabinet that holds such an unsealed twin.
+
+**Save data** (`localStorage["pharmakon-v2"]`, every access wrapped in try/catch). On first run, results and settings from the two old games' saves (`vessel-of-skies-v1`, `pharmakon-v1`) are merged in once.
 
 ```js
 {
-  levels: { "kemet-1": { stars, moves, time } },   // best result per level
+  levels: { "kemet-1": { stars, moves, time }, "vine-1": { … } },   // best result per seal, both faces
   sound: true, music: true, musicVol: 0.6,
   unlockAll: false, seenPrologue: false,
-  seenIntro: { kemet: true },
+  seenIntro: { kemet: true, vine: true },
+  pole: "light",                                                    // the face you left the jar on
 }
 ```
+
+`?pole=dark` (or `light`) in the URL opens that face and is then removed from the address.
 
 | Function | Role |
 |---|---|
@@ -214,9 +230,11 @@ Title ─► Prologue (first time) ─► Atlas ─► Realm intro (first time) 
 | `renderCodex()` / `showCredits(fromEnd)` | How-to and settings screen / image credits screen |
 | `starfield()` | Background canvas; static when `prefers-reduced-motion` is set |
 
-## Ambient music (`js/music.js`)
+## Music: two engines (`js/music.js`)
 
-The music is generated live with the Web Audio API. There are no audio files, so there are no licensing issues and the music doesn't repeat.
+`js/music.js` exposes one `Music` with the API below over two engines, and `Music.setPole(p)` hands the score over: the leaving engine is disabled (the synth stops its sequencer; the tape engine fades its voice out), and the arriving one is enabled in the app's next `setScene`. `unlock()` wakes both on the first gesture. The dark engine (`js/music-dark.js`, the broken tape) is documented in its header and in the README; the rest of this section describes the bright face's live synth (`js/music-light.js`).
+
+The bright face's music is generated live with the Web Audio API. There are no audio files, so there are no licensing issues and the music doesn't repeat.
 
 **Reference.** The YouTube reference is from the original game's soundtrack. Its structure is one **World Map** theme, plus a **City** cue and a **Puzzle** cue for each world region, plus a special **"Trickster's Challenge"** puzzle cue. The audio itself couldn't be listened to, so the engine reproduces that *structure* with completely original music.
 
@@ -281,18 +299,17 @@ Music.playing, Music.phase
 
 From `tests/run.mjs`, using an analyser on the master bus at volume 0.6: average loudness 0.021–0.060 and peak ≤ 0.31 across all 23 theme/phase combinations, with no NaNs and at most 3 ms of main-thread lag. A 6.5-minute soak test (32 theme switches) showed stable memory, about 22 MB of heap.
 
-## Duality: crossing worlds and quantum pairs (`js/duality.js`)
+## Duality: the two faces and quantum pairs (`js/duality.js`)
 
-Shared verbatim with `pharmakon/js/duality.js` (and `css/duality.css`). The world is chosen by
-`<html data-world="light|dark">`. It loads after `puzzles.js` and before `app.js`.
+The app owns the save and the screens; Duality owns the pair table, the shared seeds, the toggle and the veil. app.js tells it how to read the save (`Duality.useSave(fn)`) and what the toggle does (`Duality.onTurn(fn)`).
 
 | Piece | How it works |
 |---|---|
-| Crossing | `Duality.cross(ctx)` draws a veil (eclipse or dawn) from the toggle, then goes to the twin's `index.html#mirror=<screen>.<ri>.<li>` (keeping `?debug`). On load, `Duality.arrival()` parses and clears the hash, and `arriveAt()` in app.js restores the title, atlas, codex, credits, realm chart or briefing, falling back to the atlas when the twin place is still locked. `app.js` reports the current place through `Duality.provide(whereAmI)`. |
+| Turning | The toggle (`#pole-toggle`) and the title's `#btn-turn` call app.js `turn()`. `Duality.veil(into, swap)` covers the screen from the toggle (eclipse into the dark, dawn into the light), runs `swap` while covered (setPole + land), then draws back. A second turn is accepted as soon as the veil starts to draw back. When `prefers-color-scheme` prefers the other face, the toggle gets `.beckons`. |
 | Pairs | `PAIRS` in duality.js: seven `{light, dark, bond}` entries, each at the same realm and seal index (so same type and params). |
 | Shared scramble | `Duality.measure(id)` returns a seed stored in `localStorage["duality-v1"]`, and `Duality.seeded(seed, fn)` swaps `Math.random` for mulberry32 while the engine is built. A seed is reused by the first measurement on the other side and renewed on the next measurement on a side that already used it. |
 | Observe | `engine.setImage(src)` (Base: rewrites every `.face`; Rings: reloads the canvas image). It changes only the picture, never the state. |
-| Collapse | `levelUnlocked` also opens a seal whose twin is in the other world's save; `realmOpen` lets the atlas enter a realm holding such a seal (`.node.bridged`). |
+| Collapse | `Duality.twinBroken(id)` reads the twin's result from the one save; `levelUnlocked` and `realmOpen` use it (`.way.crossopen`, `.node.bridged`). Victory on a pair seal offers *Turn to its twin*, which lands on the twin's briefing. |
 
 ## Images and licensing
 
@@ -306,7 +323,7 @@ All images come from Wikimedia Commons, and only **Public domain** or **CC0** fi
 To add an image by hand, put a square JPEG in `assets/img/`, add an entry to `assets/credits.json`, and regenerate `js/credits.js`:
 
 ```sh
-python3 -c "import json;c=json.load(open('assets/credits.json'));open('js/credits.js','w').write('window.CREDITS = '+json.dumps({x['id']:x for x in c},indent=1,ensure_ascii=False)+';\n')"
+python3 -c "import json;c=json.load(open('assets/credits.json'));d=lambda o:json.dumps(o,indent=1,ensure_ascii=False);open('js/credits.js','w').write('/* generated from assets/credits.json, see docs/DEVELOPER.md */\nwindow.CREDITS = '+d({x['id']:x for x in c if x['kind']=='image'})+';\nwindow.MUSIC_CREDITS = '+d([x for x in c if x['kind']=='music'])+';\n')"
 ```
 
 ## Testing
@@ -321,13 +338,14 @@ Requirements: Node ≥ 22 (it uses the built-in `WebSocket`) and Google Chrome. 
 |---|---|
 | engines | No puzzle starts solved; par is finite; every exact optimum (swap, swapturn, turn, rings, ziggurat) is achievable and solves the puzzle; the Mirror Veil solver matches brute force on random 3×3 boards |
 | input | 8 rapid edge clicks on Turning Tiles all register (regression); the Tides drag shows a wrap ghost and commits; keyboard play works for all 9 types; keys are ignored while a modal is open |
-| flow | A fresh save seals 5 of the 6 outer realms; all 27 seals reach victory; the HUD par matches the engine's; the finale leads to the epilogue; stars stay in 1–3 |
-| music | Screen → (theme, phase) mapping; loudness, peak, NaN and lag limits for every theme/phase; sfx still works with music off; the stinger works in every theme |
-| assets | Self-hosted fonts load; no external scripts or styles; 27 images at 1000×1000 with credits; every licence is PD or CC0; debug hooks are hidden without `?debug` |
-| duality | Shared files identical; every seal's twin has the same type and params; pairs match both data files; observe swaps only the picture; the dark twin inherits the scramble; crossing by URL and by toggle lands in the same place; a broken twin unseals the other and bridges its realm |
+| flow | On each face a fresh save seals 5 of the 6 outer cabinets; all 54 seals reach victory; the HUD par matches the engine's; each finale leads to its face's epilogue, and with both faces whole the jar's own ending follows; one save holds 54 results with 1–3 stars |
+| music | Screen → (pole, theme, phase) mapping on both faces; turning hands the score from the synth to the tape (the synth falls silent); every track is credited CC and decodes; drug-class breakage (slowed vine, sped-up crushed coca); loudness, peak, NaN and lag limits per theme/phase; the tape glitches by itself and every glitch type runs cleanly; sfx with music off; stingers; no fallback over http |
+| words | Both faces: epigraph, intro with polarity page, short flavor, myth, chronicle; prologue, `WHOLE` and the Kybalion passages; masked tale and folded chronicle |
+| assets | Self-hosted fonts load; no external scripts or styles; 54 images at 1000×1000 with credits; every licence is PD or CC0; beta notice; help line; the credits list 54 images and every track; debug hooks are hidden without `?debug` |
+| duality | Every seal's twin has the same type and params; 7 pairs at the same index; the toggle turns in place (same cabinet, other palette and words) and back; observe swaps only the picture; the dark twin inherits the scramble; the saved pole is restored; a broken twin unseals the other and bridges its cabinet; *Turn to its twin*; the pair count; migration of both old saves; the `/pharmakon/` redirect |
 | screenshots | Keyboard cursor, rotated faces, veil, mobile layout |
 
-Latest result: **112 passed, 0 failed** (`--quick`), including the duality suite (twin parity, shared scramble, observe, crossing, collapse).
+Latest result: **137 passed, 0 failed** (`--quick`).
 
 ## Pending
 
@@ -347,5 +365,5 @@ Everything that was marked `TODO(pending)` is implemented, and `grep -rn "TODO(p
 | Music style | Structure follows the reference soundtrack (map / city / puzzle / challenge), plus a story cue for narration; the music itself is original. |
 
 Remaining open questions need a human:
-- **Listen and adjust the music.** Tempo, instruments and loudness were set by measurement, not by ear. Adjust them per realm in `THEMES` in `js/music.js`.
+- **Listen and adjust the music.** Tempo, instruments and loudness were set by measurement, not by ear. Adjust them per realm in `THEMES` in `js/music-light.js` (bright face) and `js/music-dark.js` (dark face).
 - **Playtest the par slack factors** (table above) if star ratings feel too strict or too generous.

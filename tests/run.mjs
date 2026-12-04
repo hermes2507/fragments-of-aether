@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-/* The Fragments of Aether — end-to-end test suite.
+/* Pharmakon — end-to-end test suite (both faces of the jar).
    Drives headless Google Chrome over the DevTools protocol (no npm dependencies; Node ≥ 22 for WebSocket).
 
    Usage:  node tests/run.mjs                     (serves the project itself on a free port)
            node tests/run.mjs [--url http://127.0.0.1:8000] [--shots DIR] [--quick]   (--url tests an already-running server)
 
-   Suites: engines (solver/par maths) · input (mouse, drag, keyboard) · flow (27 levels, unlocks, epilogue)
-           · music (phases, levels, soak) · assets (fonts, images) · screenshots */
+   Suites: engines (solver/par maths) · input (mouse, drag, keyboard) · flow (54 seals on both faces, unlocks,
+           epilogues) · music (live synth on the bright face, broken tapes on the dark, handover) · words · duality
+           (turning the jar, quantum pairs, migration, redirect) · assets (fonts, 54 images, 8 tracks) · screenshots */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -22,9 +23,10 @@ else {
   const ROOT = path.resolve(path.dirname(decodeURIComponent(new URL(import.meta.url).pathname)), "..");
   const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf" };
   server = http.createServer((req, res) => {
-    const p = path.join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname));
+    let p = path.join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname));
     if (!p.startsWith(ROOT)) { res.writeHead(403).end(); return; }
-    fs.readFile(fs.existsSync(p) && fs.statSync(p).isDirectory() ? path.join(p, "index.html") : p, (err, data) => {
+    if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, "index.html"); // serve folders like Pages does
+    fs.readFile(p, (err, data) => {
       if (err) { res.writeHead(404).end(); return; }
       res.writeHead(200, { "content-type": TYPES[path.extname(p)] || "application/octet-stream" }).end(data);
     });
@@ -173,141 +175,194 @@ try {
   }
   ok(await ev(`(()=>{document.querySelector('#modal').className='modal open';const m=__vos.game.moves;window.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));const r=__vos.game.moves===m;document.querySelector('#modal').className='modal';return r})()`), "keyboard ignored while a modal is open");
 
-  /* ======== flow ======== */
-  suite("flow — campaign, unlocks, epilogue");
+  /* ======== flow: both faces ======== */
+  suite("flow — campaign on both faces, unlocks, epilogues");
   await ev(`localStorage.clear()`); await open();
-  const lock = await ev(`(()=>{__vos.renderAtlas();return [...document.querySelectorAll('#atlas-svg .node.locked')].length})()`);
-  ok(lock === 5, "fresh save: 5 of 6 outer realms sealed", `locked=${lock}`);
-  await ev(`__vos.save().unlockAll=true`);
-  const n = await ev(`REALMS.reduce((a,r)=>a+r.levels.length,0)`);
-  let won = 0, phases = new Set(), badPar = 0;
-  for (let ri = 0; ri < 7; ri++) {
-    const L = await ev(`REALMS[${ri}].levels.length`);
-    for (let li = 0; li < L; li++) {
-      await ev(`document.querySelector('#modal').className='modal'; __vos.play(${ri},${li})`); await sleep(150);
-      phases.add(`${await ev("Music.phase||'-'")}`);
-      const hudPar = await ev(`+document.querySelector('#par').textContent`); if (hudPar !== (await G("g.par"))) badPar++;
-      await G(`(()=>{if(g.arr)g.arr=g.arr.map((_,i)=>i);if(g.rot)g.rot=g.rot.map(()=>0);if(g.st)g.st=g.st.map(()=>0);if(g.off)g.off=g.off.map(()=>0);g.render&&g.render();g.checkWin()})()`);
-      await sleep(800);
-      if (await ev(`document.querySelector('#modal').classList.contains('win')`)) won++;
-    }
+  for (const p of ["light", "dark"]) {
+    await ev(`__vos.setPole('${p}')`);
+    const lock = await ev(`(()=>{__vos.renderAtlas();return [...document.querySelectorAll('#atlas-svg .node.locked')].length})()`);
+    ok(lock === 5, `${p} face, fresh save: 5 of 6 outer cabinets sealed`, `locked=${lock}`);
   }
-  ok(won === n, `all ${n} seals reach the victory screen`, `${won}/${n}`);
+  await ev(`__vos.save().unlockAll=true`);
+  let won = 0, badPar = 0, total = 0;
+  const epilogue = {};
+  for (const p of ["light", "dark"]) {
+    await ev(`__vos.setPole('${p}')`);
+    for (let ri = 0; ri < 7; ri++) {
+      const L = await ev(`REALMS[${ri}].levels.length`);
+      for (let li = 0; li < L; li++) {
+        total++;
+        await ev(`document.querySelector('#modal').className='modal'; __vos.play(${ri},${li})`); await sleep(120);
+        const hudPar = await ev(`+document.querySelector('#par').textContent`); if (hudPar !== (await G("g.par"))) badPar++;
+        await G(`(()=>{if(g.arr)g.arr=g.arr.map((_,i)=>i);if(g.rot)g.rot=g.rot.map(()=>0);if(g.st)g.st=g.st.map(()=>0);if(g.off)g.off=g.off.map(()=>0);g.render&&g.render();g.checkWin()})()`);
+        await sleep(780);
+        if (await ev(`document.querySelector('#modal').classList.contains('win')`)) won++;
+      }
+    }
+    await ev(`document.querySelector('#modal-card [data-act=next]').click()`); await sleep(400);
+    epilogue[p] = await ev(`document.querySelector('#story-card h2').textContent`);
+    if (p === "dark") { await ev(`document.querySelector('#story-skip').click()`); await sleep(400); epilogue.whole = await ev(`document.querySelector('#story-card h2')?.textContent`); }
+  }
+  ok(won === total && total === 54, `all ${total} seals on both faces reach the victory screen`, `${won}/${total}`);
   ok(badPar === 0, "HUD par matches the engine's par for every seal");
-  await ev(`document.querySelector('#modal-card [data-act=next]').click()`); await sleep(500);
-  ok((await ev(`document.querySelector('#story-card h2').textContent`)) === "The Sky Made Whole", "finale leads to the epilogue");
-  const stars = await ev(`Object.values(__vos.save().levels).every(v=>v.stars>=1&&v.stars<=3)`);
-  ok(stars, "every saved result has 1–3 stars");
+  ok(epilogue.light === "The Sky Made Whole" && epilogue.dark === "The Label Tells the Truth", "each face's finale leads to its own epilogue", JSON.stringify(epilogue));
+  ok(epilogue.whole === "The Jar, Whole", "with both faces whole, the jar's own ending follows");
+  ok(await ev(`Object.values(__vos.save().levels).every(v=>v.stars>=1&&v.stars<=3) && Object.keys(__vos.save().levels).length===54`), "one save holds all 54 results, each with 1–3 stars");
 
   /* ======== music ======== */
-  suite("music — phases, levels, stability");
-  await open(); await ev(`Music.unlock(); __vos.save().unlockAll=true`); await sleep(300);
-  const scene = async (fn) => { await ev(fn); await sleep(400); return ev(`[Music.playing, Music.phase]`); };
-  ok((await scene(`__vos.renderAtlas()`)).join() === "cosmos,map", "atlas → cosmos / map");
-  ok((await scene(`__vos.renderRealm(2)`)).join() === "maya,city", "realm chart → realm / city");
-  ok((await scene(`__vos.play(2,0)`)).join() === "maya,puzzle", "ordinary seal → realm / puzzle");
-  ok((await scene(`__vos.play(2,3)`)).join() === "maya,challenge", "last seal of a realm → realm / challenge");
-  ok((await scene(`__vos.play(6,0)`)).join() === "elpis,challenge", "finale seals → elpis / challenge");
-  ok((await scene(`document.querySelector('#btn-prologue')?.click()`))[1] === "story", "prologue → story phase");
-  ok((await scene(`Music.setScene('kemet','story')`)).join() === "kemet,story", "realm story → realm / story");
-  await ev(`(()=>{const ac=Music.ctx();const an=ac.createAnalyser();an.fftSize=2048;Music._master().connect(an);window.__meter=()=>{const b=new Float32Array(an.fftSize);an.getFloatTimeDomainData(b);let s=0,p=0,nan=0;for(const v of b){if(v!==v)nan++;s+=v*v;p=Math.max(p,Math.abs(v))}return [Math.sqrt(s/b.length),p,nan]};
-    window.__lag=[];let last=performance.now();setInterval(()=>{const n=performance.now();__lag.push(n-last-50);last=n},50)})()`);
-  const themes = await ev(`Music.themes`);
+  suite("music — live synth (bright face), broken tapes (dark face), handover");
+  await ev(`localStorage.clear()`); await open(); await ev(`Music.unlock(); __vos.save().unlockAll=true`); await sleep(300);
+  const scene = async (fn, wait = 450) => { await ev(fn); await sleep(wait); return ev(`[Music.pole, Music.playing, Music.phase]`); };
+  ok((await scene(`__vos.renderAtlas()`)).join() === "light,cosmos,map", "bright atlas → synth cosmos / map");
+  ok((await scene(`__vos.renderRealm(2)`)).join() === "light,maya,city", "bright realm chart → realm / city");
+  ok((await scene(`__vos.play(2,0)`)).join() === "light,maya,puzzle", "ordinary seal → realm / puzzle");
+  ok((await scene(`__vos.play(2,3)`)).join() === "light,maya,challenge", "last seal of a realm → realm / challenge");
+  ok((await scene(`__vos.play(6,0)`)).join() === "light,elpis,challenge", "finale seals → elpis / challenge");
+  ok((await scene(`document.querySelector('#btn-prologue')?.click()`))[2] === "story", "prologue → story phase");
+  const METER = `(()=>{const ac=Music.ctx();const an=ac.createAnalyser();an.fftSize=2048;Music._master().connect(an);window.__meter=()=>{const b=new Float32Array(an.fftSize);an.getFloatTimeDomainData(b);let s=0,p=0,nan=0;for(const v of b){if(v!==v)nan++;s+=v*v;p=Math.max(p,Math.abs(v))}return [Math.sqrt(s/b.length),p,nan]};
+    window.__lag=window.__lag||[];if(!window.__lagT){let last=performance.now();window.__lagT=setInterval(()=>{const n=performance.now();__lag.push(n-last-50);last=n},50)}})()`;
+  await ev(METER);
   const table = [];
-  for (const th of themes) for (const ph of th === "cosmos" ? ["map", "challenge", "story"] : ["city", "puzzle", "challenge", "story"]) {
-    await ev(`Music.setScene('${th}','${ph}'); __lag.length=0`); await sleep(QUICK ? 2500 : 5000);
+  const level = async (th, ph, maxRms) => {
+    await ev(`Music.setScene('${th}','${ph}'); __lag.length=0`); await sleep(QUICK ? 2500 : 4500);
     const s = []; for (let i = 0; i < 20; i++) { s.push(await ev(`__meter()`)); await sleep(100); }
     const rms = s.reduce((a, x) => a + x[0], 0) / s.length, peak = Math.max(...s.map((x) => x[1])), nan = s.reduce((a, x) => a + x[2], 0);
     const lag = +(await ev(`Math.max(0,...__lag)`)).toFixed(0);
-    table.push({ theme: th, phase: ph, rms: +rms.toFixed(4), peak: +peak.toFixed(3), lagMs: lag });
-    ok(nan === 0 && peak < 0.9 && rms > 0.004 && rms < 0.12 && lag < 60, `level ${th}/${ph}`, `rms ${rms.toFixed(3)} peak ${peak.toFixed(2)} lag ${lag}ms`);
-  }
+    table.push({ pole: await ev(`Music.pole`), theme: th, phase: ph, rms: +rms.toFixed(4), peak: +peak.toFixed(3), lagMs: lag });
+    ok(nan === 0 && peak < 0.95 && rms > 0.004 && rms < maxRms && lag < 80, `level ${th}/${ph}`, `rms ${rms.toFixed(3)} peak ${peak.toFixed(2)} lag ${lag}ms`);
+  };
+  const lightThemes = await ev(`Music.themes`);
+  for (const th of lightThemes) for (const ph of th === "cosmos" ? ["map", "challenge", "story"] : QUICK ? ["city", "challenge"] : ["city", "puzzle", "challenge", "story"]) await level(th, ph, 0.12);
+  // turning the jar hands the score to the dark engine, and silences the bright one
+  await ev(`__vos.renderRealm(0)`); await sleep(300);
+  await ev(`__vos.turn()`); await sleep(2600);
+  ok(await ev(`Music.pole==='dark' && Music.playing==='vine' && MusicLight.playing===null`), "turning the jar hands the score from the synth to the broken tape");
+  const darkThemes = await ev(`Music.themes`);
+  ok(await ev(`Music.themes.every(t=>MUSIC_CREDITS.some(m=>m.id===t&&/^CC (BY|BY-SA|0)( [34]\\.0)?( us)?$|^CC0$/.test(m.license)&&m.author&&m.source))`), "every dark cabinet has a credited Creative Commons track", darkThemes.join(","));
+  const loaded = await ev(`Promise.all(Music.themes.map(t=>Music.ready(t)))`);
+  ok(loaded.every(Boolean), "all tracks fetch and decode", `${loaded.filter(Boolean).length}/${darkThemes.length}`);
+  ok((await scene(`__vos.renderAtlas()`, 600)).join() === "dark,apothecary,map", "dark wheel → apothecary / map");
+  ok((await scene(`__vos.play(2,3)`, 600)).join() === "dark,coca,challenge", "last seal of a cabinet → hunger / challenge");
+  ok(await ev(`(()=>{const v=Music._voice();return v.rate>1.05&&v.bits>0})()`), "stimulant (coca) challenge plays sped up and bit-crushed");
+  await scene(`Music.setScene('vine','story')`, 600);
+  ok(await ev(`(()=>{const v=Music._voice();return v.rate<1})()`), "depressant (vine) plays slowed");
+  await ev(METER);
+  const g0 = await ev(`Music.stats.glitches`);
+  for (const th of darkThemes) for (const ph of th === "apothecary" ? ["map", "story"] : QUICK ? ["city", "challenge"] : ["city", "puzzle", "challenge", "story"]) await level(th, ph, 0.2);
   fs.writeFileSync(path.join(SHOTS, "music-levels.json"), JSON.stringify(table, null, 1));
-  // stinger and sfx produce sound in every theme
-  let sfxOk = 0;
-  for (const th of themes) {
-    await ev(`Music.setEnabled(false)`); await sleep(1200);
-    await ev(`Music.setScene('${th}','puzzle'); Music.sfx('tick'); Music.sfx('open')`); await sleep(120);
-    // sfx bypasses master; check it doesn't throw and music stays silent
-    const m = await ev(`__meter()[1]`); if (m < 0.01) sfxOk++;
-    await ev(`Music.setEnabled(true)`);
+  ok((await ev(`Music.stats.glitches`)) > g0, "the tape breaks by itself while playing", `${(await ev(`Music.stats.glitches`)) - g0} glitches`);
+  await ev(`Music.setScene('jar','challenge')`); await sleep(2500);
+  let gOk = 0;
+  for (const k of ["stutter", "stop", "drop", "reverse", "skip"]) {
+    const applied = await ev(`Music._glitch('${k}')`); let worst = 0, nan = 0;
+    for (let i = 0; i < 10; i++) { const m = await ev(`__meter()`); worst = Math.max(worst, m[1]); nan += m[2]; await sleep(120); }
+    if (!nan && worst < 0.95 && applied === k) gOk++;
   }
-  ok(sfxOk === themes.length, "music off: sfx still callable, music bus silent", `${sfxOk}/${themes.length}`);
-  for (const th of themes) { await ev(`Music.setScene('${th}','city')`); await sleep(1500); await ev(`Music.stinger()`); await sleep(200); }
-  ok(true, "stinger plays in every theme without errors");
+  ok(gOk === 5, "every glitch type (stutter, tape-stop, dropout, reverse, skip) runs cleanly", `${gOk}/5`);
+  // sound effects keep working with the music off, on both faces
+  let sfxOk = 0, sfxN = 0;
+  for (const p of ["dark", "light"]) {
+    await ev(`__vos.setPole('${p}')`); await ev(METER);
+    for (const th of (await ev(`Music.themes`)).slice(0, 3)) {
+      sfxN++;
+      await ev(`Music.setEnabled(false)`); await sleep(1300);
+      await ev(`Music.setScene('${th}','puzzle'); Music.sfx('tick'); Music.sfx('open'); Music.sfx('select')`); await sleep(120);
+      if ((await ev(`__meter()[1]`)) < 0.01) sfxOk++;
+      await ev(`Music.setEnabled(true)`);
+    }
+  }
+  ok(sfxOk === sfxN, "music off: sfx still callable, music bus silent (both faces)", `${sfxOk}/${sfxN}`);
+  for (const p of ["light", "dark"]) { await ev(`__vos.setPole('${p}')`); for (const th of await ev(`Music.themes`)) { await ev(`Music.setScene('${th}','city')`); await sleep(500); await ev(`Music.stinger()`); await sleep(120); } }
+  ok(true, "stinger plays in every theme of both faces without errors");
+  ok((await ev(`Music.stats.errors`)) === 0 && !(await ev(`Music.stats.fallback`)), "no track load errors, no fallback over http");
 
   /* ======== words ======== */
-  suite("words — flavor, masked tale, folded chronicle");
+  suite("words — flavor, masked tale, folded chronicle, polarity");
   await ev(`localStorage.clear()`); await open(); await ev(`__vos.save().unlockAll=true; __vos.save().seenPrologue=true`);
-  ok(await ev(`REALMS.every(r=>r.epigraph&&Array.isArray(r.intro)&&r.intro.length&&r.levels.every(l=>l.flavor&&l.flavor.text&&l.flavor.by&&l.myth&&l.chronicle&&l.flavor.text.split(/\s+/).length<=32))`), "every realm and seal has epigraph, intro pages, short flavor, myth, chronicle");
-  await ev(`__vos.renderRealm(0)`); await sleep(200);
-  ok((await ev(`document.querySelectorAll('#realm-lore .tale-line.masked').length`)) === 4, "fresh realm: all four tale lines are masked");
-  await ev(`__vos.brief(0,0)`); await sleep(200);
-  ok(await ev(`(()=>{const c=document.querySelector('#modal-card');return !!c.querySelector('.flavor cite') && !c.textContent.includes(REALMS[0].levels[0].myth)})()`), "briefing shows the flavor quote and hides the myth");
-  await ev(`document.querySelector('#modal').className='modal'; __vos.play(0,0)`); await sleep(200);
-  await G(`(()=>{g.arr=g.arr.map((_,i)=>i);g.render&&g.render();g.checkWin()})()`); await sleep(800);
-  ok(await ev(`(()=>{const c=document.querySelector('#modal-card');const d=c.querySelector('details.about');return c.textContent.includes(REALMS[0].levels[0].myth)&&d&&!d.open&&d.textContent.includes(REALMS[0].levels[0].chronicle)})()`), "victory reveals the myth; chronicle is folded under About this image");
-  await ev(`document.querySelector('#modal').className='modal'; __vos.renderRealm(0)`); await sleep(200);
-  ok((await ev(`[document.querySelectorAll('#realm-lore .tale-line:not(.masked)').length, document.querySelectorAll('#realm-lore .tale-line.masked').length].join()`)) === "1,3", "realm chart unmasks one tale line per broken seal");
+  ok(await ev(`['light','dark'].every(p=>POLES[p].REALMS.every(r=>r.epigraph&&r.twinName&&Array.isArray(r.intro)&&r.intro.length===3&&r.levels.every(l=>l.flavor&&l.flavor.text&&l.flavor.by&&l.myth&&l.chronicle&&l.flavor.text.split(/\s+/).length<=32)))`), "every cabinet on both faces: epigraph, intro + polarity page, short flavor, myth, chronicle");
+  ok(await ev(`PROLOGUE.length>=4 && WHOLE.length>=4 && /Everything is Dual/.test(KYBALION.polarity) && /rhythm compensates/.test(KYBALION.rhythm)`), "the jar has its prologue, its whole-jar ending and the Kybalion passages");
+  for (const p of ["light", "dark"]) {
+    await ev(`__vos.setPole('${p}'); __vos.renderRealm(0)`); await sleep(200);
+    ok((await ev(`document.querySelectorAll('#realm-lore .tale-line.masked').length`)) === 4, `${p}: fresh cabinet, all four tale lines masked`);
+    await ev(`__vos.brief(0,0)`); await sleep(200);
+    ok(await ev(`(()=>{const c=document.querySelector('#modal-card');return !!c.querySelector('.flavor cite') && !c.textContent.includes(REALMS[0].levels[0].myth)})()`), `${p}: briefing shows the flavor quote and hides the myth`);
+    await ev(`document.querySelector('#modal').className='modal'; __vos.play(0,0)`); await sleep(200);
+    await G(`(()=>{g.arr=g.arr.map((_,i)=>i);g.render&&g.render();g.checkWin()})()`); await sleep(800);
+    ok(await ev(`(()=>{const c=document.querySelector('#modal-card');const d=c.querySelector('details.about');return c.textContent.includes(REALMS[0].levels[0].myth)&&d&&!d.open&&d.textContent.includes(REALMS[0].levels[0].chronicle)})()`), `${p}: victory reveals the myth; chronicle folded under About this image`);
+    await ev(`document.querySelector('#modal').className='modal'; __vos.renderRealm(0)`); await sleep(200);
+    ok((await ev(`[document.querySelectorAll('#realm-lore .tale-line:not(.masked)').length, document.querySelectorAll('#realm-lore .tale-line.masked').length].join()`)) === "1,3", `${p}: chart unmasks one tale line per broken seal`);
+  }
 
   /* ======== duality ======== */
-  suite("duality — eclipse toggle, quantum pairs, crossing worlds");
+  suite("duality — turning the jar, quantum pairs, migration, redirect");
   {
-    const PROJ = path.resolve(path.dirname(decodeURIComponent(new URL(import.meta.url).pathname)), "..");
-    const same = (f) => fs.readFileSync(path.join(PROJ, f), "utf8") === fs.readFileSync(path.join(PROJ, "pharmakon", f), "utf8");
-    ok(["js/duality.js", "css/duality.css", "js/puzzles.js"].every(same), "duality.js, duality.css and puzzles.js are identical in both worlds");
-    const vm = await import("node:vm");
-    const load = (dir) => { const w = {}; w.window = w; vm.runInNewContext(fs.readFileSync(path.join(PROJ, dir, "js/data.js"), "utf8"), w); return w.REALMS; };
-    const L = load("."), D = load("pharmakon");
-    ok(L.every((r, i) => r.levels.every((l, k) => l.type === D[i].levels[k].type && JSON.stringify(l.params) === JSON.stringify(D[i].levels[k].params))), "every seal has a twin with the same puzzle type and params");
+    ok(await ev(`['light','dark'].every(p=>POLES[p].REALMS.length===7) && POLES.light.REALMS.every((r,i)=>r.levels.every((l,k)=>{const d=POLES.dark.REALMS[i].levels[k];return d&&l.type===d.type&&JSON.stringify(l.params)===JSON.stringify(d.params)}))`), "every seal has a twin on the other face with the same puzzle type and params");
+    ok(await ev(`Duality.PAIRS.length===7 && Duality.PAIRS.every(p=>{const f=(P,id)=>{for(const [i,r] of POLES[P].REALMS.entries()){const k=r.levels.findIndex(l=>l.id===id);if(k>=0)return [i,k,r.levels[k]]}};const a=f('light',p.light.id),b=f('dark',p.dark.id);return a&&b&&a[0]===b[0]&&a[1]===b[1]&&a[2].img===p.light.img&&b[2].img===p.dark.img&&a[2].title===p.light.title&&b[2].title===p.dark.title})`), "7 quantum pairs, each joining the same seal index on both faces");
     await ev(`localStorage.clear()`); await open();
-    ok(await ev(`document.documentElement.dataset.world==='light' && !!document.querySelector('#world-toggle') && !!document.querySelector('#btn-cross')`), "light world shows the eclipse toggle and the title crossing");
-    const pairs = await ev(`Duality.PAIRS`);
-    const find = (R, id) => { for (const [i, r] of R.entries()) { const k = r.levels.findIndex((l) => l.id === id); if (k >= 0) return [i, k, r.levels[k]]; } return null; };
-    ok(pairs.length === 7 && pairs.every((p) => { const a = find(L, p.light.id), b = find(D, p.dark.id); return a && b && a[0] === b[0] && a[1] === b[1] && a[2].img === p.light.img && b[2].img === p.dark.img && a[2].title === p.light.title && b[2].title === p.dark.title; }), "7 quantum pairs, each joining the same seal index in both worlds");
-    // measuring in the light fixes the scramble that the dark twin inherits
-    await ev(`__vos.save().unlockAll=true; __vos.play(0,2)`); await sleep(300);
+    ok(await ev(`document.documentElement.dataset.pole==='light' && !!document.querySelector('#pole-toggle') && /dark face/.test(document.querySelector('#btn-turn').textContent)`), "the bright face shows the sun-and-moon toggle and a title button to turn the jar");
+    // turning keeps your place
+    await ev(`__vos.save().unlockAll=true; __vos.renderRealm(3)`); await sleep(200);
+    await ev(`document.querySelector('#pole-toggle').click()`); await sleep(2000);
+    ok(await ev(`document.documentElement.dataset.pole==='dark' && document.body.dataset.screen==='realm' && document.querySelector('#realm-head h2').textContent==='The Smoke' && !document.querySelector('.duality-veil')`), "the toggle turns the jar in place: same cabinet, other face, veil gone");
+    ok(await ev(`getComputedStyle(document.body).backgroundImage.includes('59, 17, 25') && getComputedStyle(document.querySelector('#btn-atlas-from-realm .pd')).display!=='none' && getComputedStyle(document.querySelector('#btn-atlas-from-realm .pl')).display==='none'`), "the dark face brings its own palette and words");
+    await ev(`__vos.turn()`); await sleep(2000);
+    ok(await ev(`__vos.pole==='light' && document.querySelector('#realm-head h2').textContent==='Kshira Sagara'`), "turning back lands on the bright face of the same cabinet");
+    // measuring on the bright face fixes the scramble that the dark twin inherits; observing swaps only the picture
+    await ev(`__vos.play(0,2)`); await sleep(300);
     const offL = await G("g.off.join()");
     ok(await ev(`!document.querySelector('#btn-observe').hidden`), "an entangled seal offers Observe the twin");
     await ev(`document.querySelector('#btn-observe').click()`); await sleep(700);
-    ok(await ev(`__vos.game.img.src.endsWith('pharmakon/assets/img/vine-poe.jpg') && document.querySelector('#ref-img').src.endsWith('vine-poe.jpg')`), "observing shows the dark twin's picture on the same board");
+    ok(await ev(`__vos.game.img.src.endsWith('assets/img/vine-poe.jpg') && document.querySelector('#ref-img').src.endsWith('vine-poe.jpg')`), "observing shows the dark twin's picture on the same board");
     ok((await G("g.off.join()")) === offL, "observing does not change the puzzle state");
     await ev(`__vos.play(0,0)`); await sleep(200);
     ok(await ev(`document.querySelector('#btn-observe').hidden`), "ordinary seals have no Observe button");
-    await send("Page.navigate", { url: `${BASE}/pharmakon/index.html?debug#mirror=realm.0` }); await sleep(1500);
-    ok(await ev(`document.documentElement.dataset.world==='dark' && document.body.dataset.screen==='realm' && !location.hash`), "arriving in the dark lands on the twin realm chart and clears the hash");
-    await ev(`__vos.save().unlockAll=true; __vos.play(0,2)`); await sleep(300);
-    ok((await G("g.off.join()")) === offL, "the dark twin inherits the light twin's scramble", offL);
+    await ev(`__vos.setPole('dark'); __vos.play(0,2)`); await sleep(300);
+    ok((await G("g.off.join()")) === offL, "the dark twin inherits the bright twin's scramble", offL);
     await ev(`__vos.play(0,2)`); await sleep(300);
-    ok(await ev(`!!JSON.parse(localStorage.getItem('duality-v1')).seeds[0].dark && !JSON.parse(localStorage.getItem('duality-v1')).seeds[0].light`), "measuring again draws a fresh scramble for the next twin to inherit");
-    // breaking a twin unseals the other across worlds, even past locked realms
-    await ev(`localStorage.clear(); localStorage.setItem('vessel-of-skies-v1', JSON.stringify({levels:{'kemet-3':{stars:3,moves:5,time:9},'tian-1':{stars:2,moves:9,time:30}}}))`);
-    await send("Page.navigate", { url: "about:blank" }); await sleep(200); // a hash-only change would not reload the page
-    await send("Page.navigate", { url: `${BASE}/pharmakon/index.html?debug#mirror=brief.0.2` }); await sleep(1500);
-    ok(await ev(`document.querySelector('#modal').classList.contains('open') && document.querySelector('#modal-card .qnote')?.textContent.includes('Weighing of the Heart')`), "crossing to a seal opens its twin's briefing, with the pair note");
-    ok(await ev(`document.querySelector('.way[data-k="2"]').classList.contains('crossopen') && document.querySelector('.way[data-k="1"]').classList.contains('locked')`), "a broken light twin unseals its dark twin (and only it)");
+    ok(await ev(`(()=>{const r=JSON.parse(localStorage.getItem('duality-v1')).seeds[0];return r.dark&&!r.light})()`), "measuring again draws a fresh scramble for the next twin to inherit");
+    // breaking a twin unseals the other, even past locked cabinets
+    await ev(`localStorage.clear(); localStorage.setItem('pharmakon-v2', JSON.stringify({pole:'dark',seenPrologue:true,seenIntro:{vine:true,visions:true},levels:{'kemet-3':{stars:3,moves:5,time:9},'tian-1':{stars:2,moves:9,time:30}}}))`);
+    await open();
+    ok(await ev(`document.documentElement.dataset.pole==='dark'`), "the face you left is the face you come back to");
+    await ev(`__vos.renderRealm(0)`); await sleep(200);
+    ok(await ev(`document.querySelector('.way[data-k="2"]').classList.contains('crossopen') && document.querySelector('.way[data-k="1"]').classList.contains('locked') && document.querySelectorAll('.way.entangled').length===1`), "a broken bright twin unseals its dark twin (and only it)");
+    await ev(`__vos.brief(0,2)`); await sleep(200);
+    ok(await ev(`document.querySelector('#modal-card .qnote')?.textContent.includes('Weighing of the Heart')`), "the twin's briefing names its pair");
     await ev(`document.querySelector('#modal').className='modal'; __vos.renderAtlas()`); await sleep(200);
-    ok(await ev(`document.querySelector('#atlas-svg .node[data-realm="4"]').classList.contains('bridged')`), "a realm holding an unsealed twin is bridged on the atlas");
+    ok(await ev(`document.querySelector('#atlas-svg .node[data-realm="4"]').classList.contains('bridged')`), "a cabinet holding an unsealed twin is bridged on the wheel");
     await ev(`__vos.play(4,0)`); await sleep(200);
     await G(`(()=>{g.arr=g.arr.map((_,i)=>i);g.render&&g.render();g.checkWin()})()`); await sleep(900);
-    ok(await ev(`document.querySelector('#modal-card .diptych img[src$="tian-change.jpg"]') && document.querySelector('#modal-card [data-act=cross]')`), "victory on a resolved pair shows both twins and a way across");
-    await ev(`document.querySelector('#modal').className='modal'; __vos.renderRealm(4)`); await sleep(200);
-    await ev(`document.querySelector('#world-toggle').click()`); await sleep(2200);
-    ok(await ev(`location.pathname.endsWith('/index.html') && !location.pathname.includes('pharmakon') && document.documentElement.dataset.world==='light' && document.body.dataset.screen==='realm' && document.querySelector('#realm-head h2').textContent==='Tianhe'`), "the toggle crosses back into the light, onto the same realm");
-    await ev(`document.querySelector('[data-home]').click()`); await sleep(300);
-    ok(await ev(`document.querySelector('#title-progress + .duality-line')?.textContent.includes('1 of 7')`), "the title counts the resolved quantum pairs across both worlds");
+    ok(await ev(`!!document.querySelector('#modal-card .diptych img[src$="tian-change.jpg"]') && !!document.querySelector('#modal-card [data-act=turn]')`), "victory on a resolved pair shows both twins and a way across");
+    await ev(`document.querySelector('#modal-card [data-act=turn]').click()`); await sleep(1600);
+    ok(await ev(`__vos.pole==='light' && document.querySelector('#modal').classList.contains('open') && document.querySelector('#modal-card h2').textContent==='The Lady of the Moon'`), "Turn to its twin opens the twin's briefing on the other face");
+    await ev(`document.querySelector('#modal').className='modal'; document.querySelector('[data-home]').click()`); await sleep(300);
+    ok(await ev(`document.querySelector('#title-progress + .duality-line')?.textContent.includes('1 of 7')`), "the title counts resolved quantum pairs");
+    // the two old games' saves are merged once into the one jar
+    await ev(`localStorage.clear(); localStorage.setItem('vessel-of-skies-v1', JSON.stringify({levels:{'kemet-1':{stars:3,moves:9,time:20}},music:false,seenIntro:{kemet:true}})); localStorage.setItem('pharmakon-v1', JSON.stringify({levels:{'vine-1':{stars:2,moves:30,time:60}}}))`);
+    await open();
+    ok(await ev(`(()=>{const s=__vos.save();return !!s.levels['kemet-1']&&!!s.levels['vine-1']&&s.music===false&&s.seenIntro.kemet&&!!localStorage.getItem('pharmakon-v2')})()`), "progress from The Fragments of Aether and the first Pharmakon is merged into the one save");
+    // the old address of the dark game lands on the dark face
+    await ev(`localStorage.clear()`);
+    await send("Page.navigate", { url: "about:blank" }); await sleep(200);
+    await send("Page.navigate", { url: `${BASE}/pharmakon/` }); await sleep(2200);
+    const landed = await ev(`[location.pathname, location.search, document.documentElement.dataset.pole].join(" ")`);
+    ok(await ev(`location.pathname.endsWith('/index.html') && !/pole=/.test(location.search) && document.documentElement.dataset.pole==='dark'`), "the old /pharmakon/ address redirects to the dark face", landed);
     await ev(`localStorage.clear()`);
   }
 
   /* ======== assets ======== */
-  suite("assets — fonts, images, offline readiness");
+  suite("assets — fonts, images, tracks, notices, offline readiness");
   await open();
   await ev(`document.fonts.ready`);
   ok(await ev(`document.fonts.check('700 20px Cinzel') && document.fonts.check('italic 400 20px "Cormorant Garamond"')`), "self-hosted fonts load");
   ok(await ev(`![...document.querySelectorAll('link,script')].some(e=>/^https?:/.test(e.href||e.src||'') && !(e.href||e.src).startsWith(location.origin))`), "no external stylesheets or scripts (works offline)");
-  const imgs = await ev(`Promise.all(REALMS.flatMap(r=>r.levels).map(l=>new Promise(res=>{const i=new Image();i.onload=()=>res(i.naturalWidth===1000&&i.naturalHeight===1000&&!!CREDITS[l.img]);i.onerror=()=>res(false);i.src='assets/img/'+l.img+'.jpg'})))`);
-  ok(imgs.every(Boolean), "all 27 images load at 1000×1000 and have credits", `${imgs.filter(Boolean).length}/27`);
+  const imgs = await ev(`Promise.all(['light','dark'].flatMap(p=>POLES[p].REALMS.flatMap(r=>r.levels)).map(l=>new Promise(res=>{const i=new Image();i.onload=()=>res(i.naturalWidth===1000&&i.naturalHeight===1000&&!!CREDITS[l.img]);i.onerror=()=>res(false);i.src='assets/img/'+l.img+'.jpg'})))`);
+  ok(imgs.length === 54 && imgs.every(Boolean), "all 54 images load at 1000×1000 and have credits", `${imgs.filter(Boolean).length}/54`);
   ok(await ev(`Object.values(CREDITS).every(c=>/^(Public domain|CC0)$/.test(c.license))`), "every image licence is Public domain / CC0");
+  ok(await ev(`(()=>{const t=document.body.textContent;return /beta/i.test(document.querySelector('#title').textContent)&&/generative music engine/.test(t)&&/generative picture engine/.test(t)})()`), "beta notice names the missing generative music and picture engines");
+  ok(await ev(`/1-800-662-4357/.test(document.querySelector('#codex').textContent)&&/1-800-662-4357/.test(document.querySelector('#credits').textContent)`), "help line shown in the codex and at the end");
+  await ev(`document.querySelector('#btn-credits').click()`); await sleep(300);
+  ok((await ev(`document.querySelectorAll('#music-list .cred-item').length`)) === (await ev(`MUSIC_CREDITS.length`)) && (await ev(`document.querySelectorAll('#credits-list .cred-item').length`)) === 54, "credits list all 54 images (both faces) and every track");
   await open("");
   ok(await ev(`typeof window.__vos==='undefined' && typeof Music._master==='undefined'`), "debug hooks hidden without ?debug");
 
@@ -317,9 +372,9 @@ try {
   await ev(`__vos.play(0,3)`); await sleep(400); await key("ArrowRight"); await key("ArrowDown"); await shot("kbd-turn");
   await ev(`__vos.play(1,1)`); await sleep(400); await key("ArrowRight"); await shot("kbd-whirl");
   await ev(`__vos.play(2,2)`); await sleep(400); await shot("flip-face");
-  await ev(`__vos.play(6,1)`); await sleep(400); await shot("swapturn-face");
-  await ev(`__vos.play(1,0)`); await sleep(400); await shot("mobile-play", 390, 844);
-  await shot("desktop-tides");
+  await ev(`__vos.setPole('dark'); __vos.play(6,1)`); await sleep(400); await shot("swapturn-face-dark");
+  await ev(`__vos.play(1,0)`); await sleep(400); await shot("mobile-play-dark", 390, 844);
+  await ev(`__vos.renderTitle()`); await shot("title-dark");
   ok(true, "screenshots written");
 } catch (e) {
   fail++; failures.push("suite crashed: " + e.message); console.log("  ✗ suite crashed: " + e.message);

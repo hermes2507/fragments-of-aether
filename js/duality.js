@@ -1,32 +1,19 @@
-/* Duality — the light and dark faces of one jar.
-   The Fragments of Aether (light) and Pharmakon (dark) are mirror games: seal for seal they share the same
-   puzzle type and parameters. This file, shared VERBATIM by both games (js/duality.js and pharmakon/js/duality.js;
-   the test suite checks that they match), adds:
+/* Pharmakon — duality: turning the jar, and the quantum pairs.
 
-   · the eclipse toggle — the light/dark switch does not recolour the page; it crosses into the twin world,
-     keeping your place (title, atlas, realm chart or seal), with an eclipse (into the dark) or a dawn (into the light);
-   · quantum pairs — seven seals are entangled with their twin. Whichever twin you measure (play) first fixes the
-     scramble, and the other inherits it. You can observe the twin's picture on the same board. Breaking one twin
-     unseals the other across worlds, even if its realm is still locked.
+   · The toggle (sun and moon) does not recolour the page. It turns the jar to its other face, in place:
+     the same cabinet, the same seal, the other pole. Turning into the dark is an eclipse; back into the light, a dawn.
+   · Seven seals are quantum pairs, entangled with the seal at the same place on the other face (same puzzle type
+     and params). Whichever twin you measure (play) first fixes the scramble, and the other inherits it. You can
+     observe the twin's picture on the same board. Breaking one twin unseals the other, even past locked cabinets.
 
-   Both games are served from one origin on GitHub Pages, so each can read the other's save (localStorage). */
+   The app owns the save and the screens; it tells Duality how to read the save (useSave) and what to do when the
+   toggle is pressed (onTurn). Duality owns the pair table, the shared seeds, the toggle and the veil. */
 (function () {
   "use strict";
-  const root = document.documentElement;
-  const WORLD = root.dataset.world === "dark" ? "dark" : "light";
-  const OTHER = WORLD === "light" ? "dark" : "light";
+  const POLE_NAMES = ["light", "dark"];
+  const other = (p) => (p === "light" ? "dark" : "light");
 
-  /* Paths are explicit (index.html) so crossing also works when the game is opened from file://. */
-  const WORLDS = {
-    light: { name: "The Fragments of Aether", short: "Aether", key: "vessel-of-skies-v1", fromLight: "", fromDark: "../", realm: "realm" },
-    dark: { name: "Pharmakon", short: "Pharmakon", key: "pharmakon-v1", fromLight: "pharmakon/", fromDark: "", realm: "cabinet" },
-  };
-  const here = WORLDS[WORLD], there = WORLDS[OTHER];
-  const twinDir = WORLD === "light" ? there.fromLight : there.fromDark;
-  const twinPage = twinDir + "index.html";
-  const twinImg = (img) => `${twinDir}assets/img/${img}.jpg`;
-
-  /* ---------- the seven quantum pairs (same index → same puzzle type and params) ---------- */
+  /* ---------- the seven quantum pairs (same index on both faces → same puzzle type and params) ---------- */
   const PAIRS = [
     { light: { id: "kemet-3", title: "The Weighing of the Heart", img: "kemet-judgement" },
       dark: { id: "vine-3", title: "Nevermore", img: "vine-poe" },
@@ -48,18 +35,22 @@
       bond: "Pele's fire unmakes the land so that it can be made new. The countess wanted the newness without the unmaking." },
     { light: { id: "elpis-3", title: "What Remained", img: "elpis-earthrise" },
       dark: { id: "jar-3", title: "What Remained", img: "jar-pandora" },
-      bond: "The same title on both sides of the jar: the Earth rising over a dead horizon, and the hand that lifted the lid. What remained was the same." },
+      bond: "The same title on both faces of the jar: the Earth rising over a dead horizon, and the hand that lifted the lid. What remained was the same." },
   ];
   const byId = {};
-  PAIRS.forEach((p, i) => { byId[p[WORLD].id] = { i, pair: p, me: p[WORLD], twin: p[OTHER] }; });
+  PAIRS.forEach((pair, i) => POLE_NAMES.forEach((pole) => {
+    byId[pair[pole].id] = { i, pair, pole, me: pair[pole], twin: pair[other(pole)], twinPole: other(pole) };
+  }));
 
-  /* ---------- storage (every access guarded) ---------- */
-  const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null") || {}; } catch (e) { return {}; } };
-  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } };
-  const solvedIn = (world, id) => !!((read(WORLDS[world].key).levels || {})[id]);
+  /* ---------- storage ---------- */
+  let getSave = () => ({ levels: {} });
+  const solved = (id) => !!(getSave().levels || {})[id];
   const QKEY = "duality-v1"; // { seeds: { [pairIndex]: { seed, light: bool, dark: bool } } }
+  const readQ = () => { try { return JSON.parse(localStorage.getItem(QKEY) || "null") || {}; } catch (e) { return {}; } };
+  const writeQ = (v) => { try { localStorage.setItem(QKEY, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } };
+  const seedRec = (id) => { const p = byId[id]; return p ? (readQ().seeds || {})[p.i] : null; };
 
-  /* ---------- seeded randomness: an entangled scramble is the same in both worlds ---------- */
+  /* ---------- seeded randomness: an entangled scramble is the same on both faces ---------- */
   function mulberry32(a) {
     return function () {
       a |= 0; a = (a + 0x6d2b79f5) | 0;
@@ -73,110 +64,89 @@
     try { return fn(); } finally { Math.random = orig; }
   }
 
-  /* ---------- the eclipse: crossing between worlds ---------- */
-  let provider = () => ({ s: "title" });
-  const reduce = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function origin() {
-    const b = document.getElementById("world-toggle");
-    if (!b) return [innerWidth - 38, innerHeight - 94];
-    const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];
-  }
-  function veil(into, [x, y], opening) {
+  /* ---------- the veil: an eclipse into the dark, a dawn into the light ---------- */
+  const reduce = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  let turning = false;
+  /** Cover the screen from the toggle in the colours of `into`, run `swap` while covered, then draw the veil back. */
+  function veil(into, swap) {
+    if (turning) return; turning = true;
+    const b = document.getElementById("pole-toggle"), r = b ? b.getBoundingClientRect() : null;
     const v = document.createElement("div");
     v.className = "duality-veil into-" + into + (reduce() ? " still" : "");
-    v.style.setProperty("--x", x + "px"); v.style.setProperty("--y", y + "px");
+    v.style.setProperty("--x", (r ? r.left + r.width / 2 : innerWidth - 38) + "px");
+    v.style.setProperty("--y", (r ? r.top + r.height / 2 : innerHeight - 92) + "px");
     v.setAttribute("aria-hidden", "true");
-    if (opening) v.classList.add("full");
     document.body.appendChild(v);
-    return v;
-  }
-  const enc = (c) => [c.s, c.ri ?? "", c.li ?? ""].join(".");
-  function cross(ctx) {
-    ctx = ctx || provider() || { s: "title" };
-    const url = `${twinPage}${location.search}#mirror=${enc(ctx)}`;
-    const v = veil(OTHER, origin(), false);
-    document.body.classList.add("crossing");
+    const cover = reduce() ? 160 : 720, settle = reduce() ? 60 : 180;
     requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add("full")));
-    setTimeout(() => { location.href = url; }, reduce() ? 120 : 720);
+    setTimeout(() => {
+      try { swap(); } finally {
+        // the jar can be turned again as soon as the veil starts to draw back
+        setTimeout(() => { v.classList.remove("full"); turning = false; setTimeout(() => v.remove(), cover + 80); }, settle);
+      }
+    }, cover);
   }
-  /** Where the traveller arrived from the twin world: { s, ri, li } or null. Clears the hash. */
-  let arrived = null;
-  (function parseArrival() {
-    const m = /#mirror=([a-z]+)\.?(\d*)\.?(\d*)/.exec(location.hash);
-    if (!m) return;
-    arrived = { s: m[1], ri: m[2] === "" ? null : +m[2], li: m[3] === "" ? null : +m[3] };
-    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* file:// may refuse */ }
-  })();
 
   /* ---------- the toggle ---------- */
-  const SUN = '<circle cx="12" cy="12" r="5.2"/><g class="rays">' + Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4; return `<line x1="${(12 + Math.cos(a) * 8).toFixed(1)}" y1="${(12 + Math.sin(a) * 8).toFixed(1)}" x2="${(12 + Math.cos(a) * 10.6).toFixed(1)}" y2="${(12 + Math.sin(a) * 10.6).toFixed(1)}"/>`; }).join("") + "</g>";
-  const toggleHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun">${SUN}</g><circle class="moon" cx="12" cy="12" r="5.6"/></svg>`;
-  const label = WORLD === "light" ? `Cross into the dark: ${there.name}` : `Return to the light: ${there.name}`;
-  function buildToggle() {
+  const RAYS = Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4; return `<line x1="${(12 + Math.cos(a) * 8).toFixed(1)}" y1="${(12 + Math.sin(a) * 8).toFixed(1)}" x2="${(12 + Math.cos(a) * 10.6).toFixed(1)}" y2="${(12 + Math.sin(a) * 10.6).toFixed(1)}"/>`; }).join("");
+  const TOGGLE = `<svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="5.2"/><g class="rays">${RAYS}</g></g><circle class="moon" cx="12" cy="12" r="5.6"/></svg>`;
+  let onTurn = () => {};
+  function label(pole) { return pole === "light" ? "Turn the jar to its dark face" : "Turn the jar to its bright face"; }
+  function refresh() {
+    const pole = document.documentElement.dataset.pole || "light", b = document.getElementById("pole-toggle");
+    if (b) { b.title = label(pole); b.setAttribute("aria-label", label(pole)); b.setAttribute("aria-pressed", String(pole === "dark")); }
+    const t = document.getElementById("btn-turn");
+    if (t) t.textContent = pole === "light" ? "☾ Turn to the dark face" : "☀ Turn to the bright face";
+    hint();
+  }
+  // the OS colour scheme is only a hint: when it prefers the other face, the toggle breathes
+  const mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function hint() {
+    const b = document.getElementById("pole-toggle"); if (!b || !mq) return;
+    b.classList.toggle("beckons", (mq.matches ? "dark" : "light") !== (document.documentElement.dataset.pole || "light"));
+  }
+  if (mq && mq.addEventListener) mq.addEventListener("change", hint);
+  function build() {
     const b = document.createElement("button");
-    b.id = "world-toggle"; b.className = "world-toggle"; b.type = "button";
-    b.title = label; b.setAttribute("aria-label", label);
-    b.innerHTML = toggleHTML;
-    b.addEventListener("click", () => cross());
+    b.id = "pole-toggle"; b.className = "pole-toggle"; b.type = "button"; b.innerHTML = TOGGLE;
+    b.addEventListener("click", () => onTurn());
     document.body.appendChild(b);
-    // the OS colour scheme is a hint: if it prefers the other world, the toggle breathes
-    const mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
-    const hint = () => b.classList.toggle("beckons", !!mq && (mq.matches ? "dark" : "light") === OTHER);
-    hint(); if (mq && mq.addEventListener) mq.addEventListener("change", hint);
-    // and a labelled way across on the title menu
     const menu = document.querySelector("#title .menu");
     if (menu) {
       const t = document.createElement("button");
-      t.className = "btn ghost cross-btn"; t.id = "btn-cross"; t.type = "button";
-      t.innerHTML = WORLD === "light" ? `☾ Cross into ${there.short}` : `☀ Return to ${there.short}`;
-      t.addEventListener("click", () => cross({ s: "title" }));
+      t.className = "btn ghost turn-btn"; t.id = "btn-turn"; t.type = "button";
+      t.addEventListener("click", () => onTurn());
       menu.appendChild(t);
     }
+    refresh();
   }
-
-  document.body.dataset.world = WORLD;
-  // arriving: the veil we left through still covers the screen, then draws back into the toggle
-  if (arrived) {
-    const v = veil(WORLD, [innerWidth - 38, innerHeight - 94], true);
-    setTimeout(() => { v.classList.remove("full"); setTimeout(() => v.remove(), 900); }, reduce() ? 30 : 160);
-  }
-  document.addEventListener("DOMContentLoaded", buildToggle);
+  document.addEventListener("DOMContentLoaded", build);
 
   /* ---------- public API ---------- */
   window.Duality = {
-    world: WORLD, other: OTHER, here, there, PAIRS,
-    /** The app tells Duality where the player is, so the toggle lands them in the same place in the twin world. */
-    provide(fn) { provider = fn; },
-    cross, arrival: () => arrived, twinImg,
+    PAIRS, other, seeded, veil, refresh,
+    get turning() { return turning; },
+    useSave(fn) { getSave = fn; },
+    /** What the toggle (and the title button) does: the app turns the jar. */
+    onTurn(fn) { onTurn = fn; },
     pairOf: (id) => byId[id] || null,
-    /** The twin of this entangled seal has been broken in the other world. */
-    twinBroken: (id) => !!byId[id] && solvedIn(OTHER, byId[id].twin.id),
-    /** An entangled seal is open (across worlds) once its twin is broken. */
-    crossOpen: (id) => !!byId[id] && solvedIn(OTHER, byId[id].twin.id),
+    /** The twin of this entangled seal is broken (on the other face). */
+    twinBroken: (id) => !!byId[id] && solved(byId[id].twin.id),
     /** Both twins broken. */
-    resolved: (i) => solvedIn("light", PAIRS[i].light.id) && solvedIn("dark", PAIRS[i].dark.id),
+    resolved: (i) => solved(PAIRS[i].light.id) && solved(PAIRS[i].dark.id),
     resolvedCount() { return PAIRS.filter((_, i) => this.resolved(i)).length; },
     /** The twin was measured and this side was not: the next measurement here inherits the twin's scramble. */
-    inherits(id) {
-      const p = byId[id]; if (!p) return false;
-      const r = (read(QKEY).seeds || {})[p.i];
-      return !!r && r[OTHER] && !r[WORLD];
-    },
+    inherits(id) { const r = seedRec(id); return !!r && r[byId[id].twinPole] && !r[byId[id].pole]; },
     /** This side was measured and the twin was not: the twin will inherit this scramble. */
-    twinWillInherit(id) {
-      const p = byId[id]; if (!p) return false;
-      const r = (read(QKEY).seeds || {})[p.i];
-      return !!r && r[WORLD] && !r[OTHER];
-    },
+    twinWillInherit(id) { const r = seedRec(id); return !!r && r[byId[id].pole] && !r[byId[id].twinPole]; },
     /** Measure an entangled seal: returns the scramble seed shared with its twin (or a fresh one). */
     measure(id) {
       const p = byId[id]; if (!p) return null;
-      const q = read(QKEY); q.seeds = q.seeds || {};
+      const q = readQ(); q.seeds = q.seeds || {};
       let r = q.seeds[p.i];
-      if (!r || r[WORLD]) r = { seed: (Math.random() * 4294967296) >>> 0, light: false, dark: false };
-      r[WORLD] = true; q.seeds[p.i] = r; write(QKEY, q);
+      if (!r || r[p.pole]) r = { seed: (Math.random() * 4294967296) >>> 0, light: false, dark: false };
+      r[p.pole] = true; q.seeds[p.i] = r; writeQ(q);
       return r.seed;
     },
-    seeded,
   };
 })();
