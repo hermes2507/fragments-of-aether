@@ -36,7 +36,11 @@
   const done = (id) => !!save.levels[id];
   const realmDone = (r) => r.levels.every((l) => done(l.id));
   const realmUnlocked = (i) => save.unlockAll || i === 0 || realmDone(REALMS[i - 1]);
-  const levelUnlocked = (ri, li) => realmUnlocked(ri) && (save.unlockAll || li === 0 || done(REALMS[ri].levels[li - 1].id));
+  /* quantum pairs (js/duality.js): breaking one twin unseals the other across worlds */
+  const Q = window.Duality || null;
+  const crossOpen = (id) => !!Q && Q.crossOpen(id);
+  const levelUnlocked = (ri, li) => (realmUnlocked(ri) && (save.unlockAll || li === 0 || done(REALMS[ri].levels[li - 1].id))) || crossOpen(REALMS[ri].levels[li].id);
+  const realmOpen = (i) => realmUnlocked(i) || REALMS[i].levels.some((l) => crossOpen(l.id));
   const shardCount = () => allLevels().filter((l) => done(l.id)).length;
   const starCount = () => allLevels().reduce((s, l) => s + (save.levels[l.id]?.stars || 0), 0);
 
@@ -77,6 +81,11 @@
     setRealmTheme(null);
     $("#btn-continue").hidden = shardCount() === 0;
     $("#title-progress").textContent = shardCount() ? `${shardCount()} of ${allLevels().length} shards recovered · ${starCount()} ★` : "";
+    if (Q) {
+      let d = $("#duality-line"); if (!d) { d = el("p", "duality-line"); d.id = "duality-line"; $("#title-progress").after(d); }
+      const n = Q.resolvedCount();
+      d.textContent = n ? `⚛ ${n} of ${Q.PAIRS.length} quantum pairs resolved across both worlds` : `⚛ ${Q.PAIRS.length} seals here are entangled with their twins in ${Q.there.name}`;
+    }
     show("title");
   }
 
@@ -127,7 +136,7 @@
     // vessel in centre, filling with light
     const frac = shardCount() / allLevels().length;
     s += `<defs><clipPath id="fillclip"><rect x="-60" y="${70 - 140 * frac}" width="120" height="${140 * frac}"/></clipPath></defs>`;
-    s += `<g class="vessel ${realmUnlocked(finaleIdx) ? "open" : "locked"}" data-realm="${finaleIdx}" tabindex="0" role="button" aria-label="${esc(REALMS[finaleIdx].name)} — ${esc(REALMS[finaleIdx].subtitle)}">
+    s += `<g class="vessel ${realmOpen(finaleIdx) ? "open" : "locked"}" data-realm="${finaleIdx}" tabindex="0" role="button" aria-label="${esc(REALMS[finaleIdx].name)} — ${esc(REALMS[finaleIdx].subtitle)}">
       <circle r="120" class="halo"/>
       <g transform="scale(2.2)" class="glyphg">${GLYPHS.jar}</g>
       <g clip-path="url(#fillclip)"><g transform="scale(2.2)" class="glyphg lit">${GLYPHS.jar.replace(/<path /, '<path class="solid" ')}</g></g>
@@ -136,20 +145,20 @@
     </g>`;
     // realm nodes
     outer.forEach((r, i) => {
-      const [x, y] = pos[i], unlocked = realmUnlocked(i), complete = realmDone(r);
+      const [x, y] = pos[i], unlocked = realmUnlocked(i), bridged = !unlocked && realmOpen(i), complete = realmDone(r);
       const got = r.levels.filter((l) => done(l.id)).length;
       const stars = r.levels.reduce((a, l) => a + (save.levels[l.id]?.stars || 0), 0);
-      s += `<g class="node ${unlocked ? "open" : "locked"} ${complete ? "complete" : ""}" transform="translate(${x} ${y})" data-realm="${i}" style="--c:${r.color}" tabindex="0" role="button" aria-label="${esc(r.name)} — ${esc(r.subtitle)}${unlocked ? "" : " (locked)"}">
+      s += `<g class="node ${unlocked || bridged ? "open" : "locked"} ${bridged ? "bridged" : ""} ${complete ? "complete" : ""}" transform="translate(${x} ${y})" data-realm="${i}" style="--c:${r.color}" tabindex="0" role="button" aria-label="${esc(r.name)} — ${esc(r.subtitle)}${unlocked ? "" : " (locked)"}">
         <circle r="66" class="node-bg"/>
         <circle r="66" class="node-ring" stroke-dasharray="${(2 * Math.PI * 66 * got) / r.levels.length} 999"/>
         <g transform="scale(1.25)" class="glyphg">${GLYPHS[r.glyph]}</g>
         <text y="96" class="node-name">${esc(r.name.toUpperCase())}</text>
-        <text y="118" class="node-sub">${unlocked ? esc(r.culture) + (stars ? ` · ${stars}★` : "") : "Sealed"}</text>
+        <text y="118" class="node-sub">${unlocked ? esc(r.culture) + (stars ? ` · ${stars}★` : "") : bridged ? "⚛ Entangled" : "Sealed"}</text>
       </g>`;
     });
     svg.innerHTML = s;
     svg.querySelectorAll("[data-realm]").forEach((g) => {
-      const open = () => { const i = +g.dataset.realm; if (realmUnlocked(i)) enterRealm(i); else toast("This cabinet is still sealed. Finish the previous one first."); };
+      const open = () => { const i = +g.dataset.realm; if (realmOpen(i)) enterRealm(i); else toast("This cabinet is still sealed. Finish the previous one first."); };
       g.addEventListener("click", open);
       g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     });
@@ -192,13 +201,14 @@
     let s = `<path d="${d}" class="voyage"/>`;
     r.levels.forEach((l, k) => {
       const [x, y] = pts[k], un = levelUnlocked(i, k), st = save.levels[l.id]?.stars || 0;
-      const t = PUZZLE_TYPES[l.type];
-      s += `<g class="way ${un ? "open" : "locked"} ${st ? "complete" : ""}" transform="translate(${x} ${y})" data-k="${k}" tabindex="0" role="button" aria-label="${esc(l.title)}${un ? "" : " (locked)"}">
+      const t = PUZZLE_TYPES[l.type], qp = !!(Q && Q.pairOf(l.id)), co = un && !(realmUnlocked(i) && (save.unlockAll || k === 0 || done(r.levels[k - 1].id)));
+      s += `<g class="way ${un ? "open" : "locked"} ${st ? "complete" : ""} ${qp ? "entangled" : ""} ${co ? "crossopen" : ""}" transform="translate(${x} ${y})" data-k="${k}" tabindex="0" role="button" aria-label="${esc(l.title)}${qp ? " (quantum pair)" : ""}${un ? "" : " (locked)"}">
+        ${qp ? '<circle r="74" class="qorbit"/>' : ""}
         <circle r="62" class="way-bg"/>
         <clipPath id="wc${k}"><circle r="54"/></clipPath>
         ${st ? `<image href="${imgSrc(l.img)}" x="-54" y="-54" width="108" height="108" clip-path="url(#wc${k})" preserveAspectRatio="xMidYMid slice"/>` : `<text class="way-glyph" y="14">${t.glyph}</text>`}
         <circle r="62" class="way-ring"/>
-        <text class="way-num" y="-74">${["I", "II", "III", "IV", "V"][k]}</text>
+        <text class="way-num" y="-74">${["I", "II", "III", "IV", "V"][k]}${qp ? " ⚛" : ""}</text>
         <text class="way-title" y="98">${esc(l.title)}</text>
         <text class="way-stars" y="124">${un ? "★".repeat(st) + "☆".repeat(3 - st) : "Sealed"}</text>
       </g>`;
@@ -235,7 +245,9 @@
   }
 
   /* ---------- briefing ---------- */
+  let briefed = null;
   function brief(ri, li) {
+    briefed = { ri, li };
     const r = REALMS[ri], l = r.levels[li], t = PUZZLE_TYPES[l.type], best = save.levels[l.id];
     modal(`
       <div class="brief-img" style="background-image:url('${imgSrc(l.img)}')"><div class="seal">${t.glyph}</div></div>
@@ -243,11 +255,71 @@
       <h2>${esc(l.title)}</h2>
       <blockquote class="flavor"><p>${esc(l.flavor.text)}</p><cite>${esc(l.flavor.by)}</cite></blockquote>
       <div class="howto"><div class="howto-h"><span class="tg">${t.glyph}</span> ${esc(t.name)}</div><p>${esc(t.how)}</p></div>
+      ${qBrief(l)}
       ${best ? `<p class="best">Best: ${"★".repeat(best.stars)} · ${best.moves} moves · ${fmtTime(best.time)}</p>` : ""}
       <div class="row"><button class="btn ghost" data-act="close">Back</button><button class="btn primary" data-act="play">Break the seal</button></div>`);
     $("#modal-card [data-act=close]").onclick = closeModal;
     $("#modal-card [data-act=play]").onclick = () => { closeModal(); play(ri, li); };
     $("#modal-card [data-act=play]").focus();
+  }
+
+  /* ---------- quantum pairs ---------- */
+  function qBrief(l) {
+    const p = Q && Q.pairOf(l.id); if (!p) return "";
+    const state = Q.twinBroken(l.id) ? `Its twin is already broken in ${esc(Q.there.short)}, and that is what unsealed this one.`
+      : Q.inherits(l.id) ? `Its twin has been measured in ${esc(Q.there.short)}. This seal will collapse into the very same scramble.`
+      : `Whichever twin you measure first fixes the scramble for both.`;
+    return `<div class="qnote"><div class="qh">⚛ Quantum pair</div><p>Entangled with <b>${esc(p.twin.title)}</b> in <i>${esc(Q.there.name)}</i>. While you play, you can observe the twin's picture on the same board.</p><p class="muted">${state}</p></div>`;
+  }
+  function qWin(l) {
+    const p = Q && Q.pairOf(l.id); if (!p) return "";
+    const tb = Q.twinBroken(l.id);
+    return `<div class="qnote"><div class="qh">⚛ Quantum pair · ${tb ? "resolved" : "collapsed"}</div>
+      <div class="diptych"><figure><img src="${imgSrc(l.img)}" alt="${esc(l.title)}"></figure><span class="qbond" aria-hidden="true">⚛</span>
+        ${tb ? `<figure><img src="${esc(Q.twinImg(p.twin.img))}" alt="${esc(p.twin.title)}"></figure>` : `<figure class="unobserved">${esc(p.twin.title)}<br>· unobserved ·</figure>`}</div>
+      <p class="bond">${esc(p.pair.bond)}</p>
+      <p class="muted">${tb ? `Both twins are broken. ${Q.resolvedCount()} of ${Q.PAIRS.length} pairs resolved.`
+        : `Its twin, <b>${esc(p.twin.title)}</b>, is now unsealed in <i>${esc(Q.there.name)}</i>${Q.twinWillInherit(l.id) ? ", waiting in the scramble you just solved" : ""}.`}</p></div>`;
+  }
+  let observed = false;
+  function observe() {
+    if (!game || !cur || !Q) return;
+    const l = REALMS[cur.ri].levels[cur.li], p = Q.pairOf(l.id); if (!p) return;
+    observed = !observed;
+    const src = observed ? Q.twinImg(p.twin.img) : imgSrc(l.img);
+    game.setImage(src); $("#ref-img").src = src; $("#peek-img").src = src;
+    $("#btn-observe").setAttribute("aria-pressed", String(observed));
+    const w = $("#board-wrap"); w.classList.toggle("observed", observed);
+    w.classList.remove("decohere"); void w.offsetWidth; w.classList.add("decohere");
+    Sound.tick(0.5);
+  }
+  /** Land where the traveller stood in the twin world (same realm / seal index). */
+  function arriveAt(a) {
+    const okR = Number.isInteger(a.ri) && a.ri >= 0 && a.ri < REALMS.length;
+    if (a.s === "codex") return renderCodex();
+    if (a.s === "credits") return showCredits(false);
+    if (a.s === "atlas") return renderAtlas();
+    if ((a.s === "realm" || a.s === "brief") && okR) {
+      if (!realmOpen(a.ri)) { renderAtlas(); return toast(`The twin of that place is still sealed in ${Q.here.short}. Finish the previous ${Q.here.realm} first.`); }
+      renderRealm(a.ri);
+      if (a.s === "brief" && Number.isInteger(a.li) && REALMS[a.ri].levels[a.li]) {
+        if (levelUnlocked(a.ri, a.li)) brief(a.ri, a.li); else toast(`Its twin is still sealed in ${Q.here.short}. Break the previous seal first.`);
+      }
+      return;
+    }
+    renderTitle();
+  }
+  function whereAmI() {
+    const s = document.body.dataset.screen, m = $("#modal");
+    if (m.classList.contains("open")) {
+      if (m.classList.contains("win") && cur) return { s: "brief", ri: cur.ri, li: cur.li };
+      if (briefed) return { s: "brief", ri: briefed.ri, li: briefed.li };
+    }
+    if (s === "play" && cur) return { s: "brief", ri: cur.ri, li: cur.li };
+    if (s === "realm") return { s: "realm", ri: curRealm };
+    if (s === "atlas" || s === "story") return { s: "atlas" };
+    if (s === "codex" || s === "credits") return { s };
+    return { s: "title" };
   }
 
   /* ---------- play ---------- */
@@ -258,7 +330,7 @@
     // the last seal of each realm (and every finale seal) is a "trial", with its own challenge music
     challenge = !!r.finale || li === r.levels.length - 1;
     if (game) game.destroy();
-    $("#play-title").innerHTML = `<span class="kicker">${esc(r.name)} · ${["I", "II", "III", "IV", "V"][li]}${challenge ? " · Trial" : ""}</span><span>${esc(l.title)}</span>`;
+    $("#play-title").innerHTML = `<span class="kicker">${esc(r.name)} · ${["I", "II", "III", "IV", "V"][li]}${challenge ? " · Trial" : ""}${Q && Q.pairOf(l.id) ? " · ⚛ Entangled" : ""}</span><span>${esc(l.title)}</span>`;
     $("#play-type").innerHTML = `<span class="tg">${t.glyph}</span> ${esc(t.name)}`;
     $("#play-how").textContent = t.how;
     $("#play-keys").textContent = "⌨ " + Puzzles.keyHelp(l.type);
@@ -270,10 +342,15 @@
     const host = $("#board-host"); host.className = "board-host"; host.innerHTML = "";
     const dirBtn = $("#btn-dir");
     dirBtn.hidden = !Puzzles.hasDirection(l.type); dirBtn.classList.remove("ccw"); dirBtn.setAttribute("aria-pressed", "false");
-    game = Puzzles.create(l.type, host, imgSrc(l.img), l.params, {
+    // an entangled seal is measured: its scramble is seeded, and shared with its twin in the other world
+    const seed = Q && Q.pairOf(l.id) ? Q.measure(l.id) : null;
+    const make = () => Puzzles.create(l.type, host, imgSrc(l.img), l.params, {
       onMove: (m) => { $("#moves").textContent = m; },
       onSolve: (m) => win(ri, li, m),
     });
+    game = seed == null ? make() : Q.seeded(seed, make);
+    observed = false; $("#btn-observe").hidden = seed == null; $("#btn-observe").setAttribute("aria-pressed", "false");
+    $("#board-wrap").classList.remove("observed", "decohere");
     $("#par").textContent = Puzzles.par(game); // computed from this scramble's actual minimum solution
     show("play");
     Sound.open();
@@ -297,10 +374,14 @@
       <p class="stats">${moves} moves (par ${par}) · ${fmtTime(secs)}</p>
       <div class="recovered"><div class="tale-h">${prev ? "From the shard" : "Recovered from the shard"}</div><p class="lore">${esc(l.myth)}</p></div>
       <details class="about"><summary>About this image</summary><p class="chronicle">${esc(l.chronicle)}</p>${creditLine(l.img)}</details>
+      ${qWin(l)}
       <div class="row">
         <button class="btn ghost" data-act="replay">Replay</button>
         <button class="btn primary" data-act="next">${last ? (r.finale ? "Finish the voyage" : "Complete the realm") : "Next seal"}</button>
-      </div>`, "win");
+      </div>
+      ${Q && Q.pairOf(l.id) ? `<div class="row"><button class="btn ghost cross-btn" data-act="cross">${Q.world === "light" ? "☾" : "☀"} Cross to its twin</button></div>` : ""}`, "win");
+    const crossBtn = $("#modal-card [data-act=cross]");
+    if (crossBtn) crossBtn.onclick = () => Q.cross({ s: "brief", ri, li });
     $("#modal-card [data-act=replay]").onclick = () => { closeModal(); play(ri, li); };
     $("#modal-card [data-act=next]").onclick = () => {
       closeModal(); if (game) { game.destroy(); game = null; }
@@ -383,6 +464,7 @@
     $("#btn-atlas-from-realm").onclick = renderAtlas;
     $("#btn-leave").onclick = () => { if (game) { game.destroy(); game = null; } clearInterval(timer); renderRealm(cur.ri); };
     $("#btn-reset").onclick = () => play(cur.ri, cur.li);
+    $("#btn-observe").onclick = observe;
     $("#btn-help").onclick = () => toast(PUZZLE_TYPES[REALMS[cur.ri].levels[cur.li].type].how);
     $("#btn-dir").onclick = () => {
       if (!game) return; game.dirCCW = !game.dirCCW;
@@ -412,7 +494,9 @@
     addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#modal").classList.contains("open") && !$("#modal").classList.contains("win")) closeModal(); });
     let wasVertical = innerWidth < 700;
     addEventListener("resize", () => { const v = innerWidth < 700; if (v !== wasVertical) { wasVertical = v; if (document.body.dataset.screen === "realm") renderRealm(curRealm); } });
-    renderTitle();
+    if (Q) Q.provide(whereAmI);
+    const arrived = Q && Q.arrival();
+    if (arrived) arriveAt(arrived); else renderTitle();
     // debug hook for automated tests, only exposed with ?debug in the URL
     if (/[?&]debug\b/.test(location.search)) window.__vos = { play, renderAtlas, renderRealm, brief, get game() { return game; }, save: () => save };
   }

@@ -20,6 +20,36 @@ picture-puzzle collections, with its own story, art direction and puzzle set.
 > fictional characters, and Creative Commons music broken live per drug class.
 > Play it at <https://hermes2507.github.io/fragments-of-aether/pharmakon/>.
 
+## Duality: light and dark
+
+The light/dark switch (the sun-and-moon button above ♪, or *Cross into Pharmakon* on the title) doesn't
+recolour the page. It crosses into the twin world. Aether is the light face of the jar and
+[Pharmakon](pharmakon/README.md) is the dark one. Seal for seal, the two games share the same puzzle type and
+parameters, so crossing keeps your place: title, atlas, the same realm chart, or the same seal's briefing.
+An eclipse carries you into the dark and a dawn brings you back. When your system's colour scheme prefers the
+other world, the button slowly pulses.
+
+**Quantum pairs.** Seven seals (marked ⚛ and circled by a dashed orbit) are entangled with their twin:
+
+| Light (Aether) | Dark (Pharmakon) |
+|---|---|
+| The Weighing of the Heart | Nevermore |
+| The Eight-Legged Steed | Confessions |
+| The Ocean of Milk | The Club of the Hashish-Eaters |
+| The Black Road | The Other Man in the Room |
+| The Lady of the Moon | The Powers of Air |
+| The Fire of Pele | The Blood Countess |
+| What Remained | What Remained |
+
+- **Shared measurement.** Whichever twin you play first fixes the scramble, and the other twin inherits the same scramble.
+- **Observation.** While you play an entangled seal, *⚛ Observe the twin* shows the other world's picture
+  on the same board without changing its state.
+- **Collapse.** Breaking one twin unseals the other across worlds, even if its realm is still locked there.
+  When both are broken, the pair is *resolved*: the victory card shows both images and how the two stories rhyme.
+
+Both games are served from one origin, so each can read the other's progress. Shared code lives in
+`js/duality.js` and `css/duality.css`, copied verbatim into `pharmakon/`; the test suite checks that the copies match.
+
 ## The voyage
 Elpis (Hope, the one light that stayed in the jar) guides the Wayfinder through
 seven realms on the **Astrolabe Atlas**. Each realm is a campaign of sealed
@@ -82,6 +112,7 @@ screen.
 - `js/app.js`: campaign flow, atlas, progress (localStorage), sound effects
 - `js/music.js`: generative ambient music engine
 - `js/credits.js`, `assets/credits.json`: image attribution
+- `js/duality.js`, `css/duality.css`: the light/dark crossing and the quantum pairs (shared with Pharmakon)
 
 ## Tests
 ```sh

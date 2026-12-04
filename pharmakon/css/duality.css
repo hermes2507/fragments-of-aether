@@ -1,0 +1,76 @@
+/* Duality — the eclipse toggle, the crossing veil and the quantum-pair marks.
+   Shared verbatim by The Fragments of Aether (light) and Pharmakon (dark); see js/duality.js.
+   Each world defines its own palette on :root; the twin's colour is set here per world. */
+[data-world="light"] { --twin: #e8667a; --twin-soft: rgba(214, 64, 88, .55); }
+[data-world="dark"] { --twin: #8fa6ff; --twin-soft: rgba(143, 166, 255, .5); }
+
+/* ---------- the toggle: a moon and a sun ---------- */
+.world-toggle {
+  position: fixed; right: 16px; bottom: 70px; z-index: 15; width: 44px; height: 44px; padding: 8px;
+  border-radius: 50%; border: 1px solid var(--line); background: var(--glass); color: var(--gold-hi);
+  cursor: pointer; backdrop-filter: blur(6px); transition: border-color .2s, box-shadow .3s;
+}
+.world-toggle:hover, .world-toggle:focus-visible { border-color: var(--gold); box-shadow: 0 0 18px var(--twin-soft); }
+.world-toggle:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.world-toggle svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.world-toggle .sun { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.world-toggle .moon {
+  fill: var(--night); stroke: currentColor; stroke-width: 1.1;
+  transform-box: fill-box; transform-origin: center; transition: transform .55s cubic-bezier(.6, 0, .3, 1);
+}
+/* in the light the moon waits beside the sun; hovering brings the eclipse */
+[data-world="light"] .world-toggle .moon { transform: translate(7px, -6px) scale(.72); }
+[data-world="light"] .world-toggle:hover .moon, [data-world="light"] .world-toggle:focus-visible .moon { transform: none; }
+/* in the dark the sun is eclipsed, only its corona showing; hovering draws the moon away */
+[data-world="dark"] .world-toggle .moon { transform: none; }
+[data-world="dark"] .world-toggle .rays { opacity: .55; }
+[data-world="dark"] .world-toggle:hover .moon, [data-world="dark"] .world-toggle:focus-visible .moon { transform: translate(-7px, 6px) scale(.72); }
+.world-toggle.beckons { animation: beckon 3.2s ease-in-out infinite; }
+@keyframes beckon { 50% { box-shadow: 0 0 0 6px transparent, 0 0 22px var(--twin-soft); } }
+.cross-btn { border-style: dashed; }
+
+/* ---------- the veil: an eclipse into the dark, a dawn into the light ---------- */
+.duality-veil {
+  position: fixed; inset: 0; z-index: 100; pointer-events: none;
+  clip-path: circle(0 at var(--x) var(--y)); transition: clip-path .7s cubic-bezier(.7, 0, .3, 1);
+}
+.duality-veil.full { clip-path: circle(150vmax at var(--x) var(--y)); pointer-events: auto; }
+.duality-veil.into-dark { background: radial-gradient(circle at var(--x) var(--y), #000 0 18%, #2a0b12 46%, #0c0708 80%); }
+.duality-veil.into-light { background: radial-gradient(circle at var(--x) var(--y), #fff8e4 0 10%, #f6dc94 30%, #b78b3a 55%, #10153a 92%); }
+.duality-veil.still { clip-path: none; opacity: 0; transition: opacity .15s; }
+.duality-veil.still.full { opacity: 1; }
+body.crossing { pointer-events: none; }
+
+/* ---------- quantum pairs on the realm chart ---------- */
+.way .qorbit { fill: none; stroke: var(--twin); stroke-width: 2; stroke-dasharray: 3 9; opacity: .9;
+  transform-box: fill-box; transform-origin: center; animation: orbit 14s linear infinite; }
+.way .qmark { font-size: 22px; fill: var(--twin); text-anchor: middle; font-family: var(--body); }
+.way.crossopen .way-bg { stroke: var(--twin); }
+@keyframes orbit { to { transform: rotate(360deg); } }
+.node.bridged { cursor: pointer; }
+.node.bridged .node-sub { fill: var(--twin); }
+
+/* ---------- briefing and victory ---------- */
+.qnote { margin: 14px 0; padding: 12px 14px; border-radius: 12px; text-align: left; font-size: 17px;
+  border: 1px solid var(--twin-soft); background: linear-gradient(135deg, rgba(255, 255, 255, .04), transparent 60%); }
+.qnote .qh { font-family: var(--display); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--twin); margin-bottom: 4px; }
+.qnote p { margin: 4px 0; }
+.qnote .bond { font-style: italic; color: var(--parch); }
+.diptych { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 6px auto 10px; max-width: 420px; }
+.diptych figure { margin: 0; aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: rgba(0, 0, 0, .35); display: grid; place-items: center; }
+.diptych figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.diptych figure.unobserved { border-style: dashed; border-color: var(--twin-soft); color: var(--twin); font-family: var(--display); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; padding: 8px; text-align: center; }
+.diptych figcaption { display: none; }
+.diptych .qbond { font-size: 26px; color: var(--twin); }
+.duality-line { color: var(--twin); font-size: 17px; margin-top: 4px; }
+
+/* ---------- observing the twin during play ---------- */
+#btn-observe[aria-pressed="true"] { border-color: var(--twin); color: var(--parch); box-shadow: 0 0 14px var(--twin-soft); }
+.board-wrap.observed .board { box-shadow: 0 0 0 2px var(--twin), 0 0 46px var(--twin-soft); }
+.board-wrap.decohere { animation: decohere .45s ease; }
+@keyframes decohere { 35% { filter: invert(1) hue-rotate(180deg) blur(1.5px); } 100% { filter: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .way .qorbit, .world-toggle.beckons, .board-wrap.decohere { animation: none; }
+  .world-toggle .moon { transition: none; }
+}

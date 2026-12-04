@@ -37,6 +37,7 @@ Opening `index.html` directly (`file://`) also works, because every script is a 
 | `js/credits.js` | `window.CREDITS`, generated from `assets/credits.json`. |
 | `js/music.js` | `window.Music`, the generative ambient score engine. |
 | `js/puzzles.js` | `window.Puzzles`, the puzzle engines, the factory and the par calculator. |
+| `js/duality.js`, `css/duality.css` | `window.Duality`: the light/dark crossing and quantum pairs, shared verbatim with Pharmakon. |
 | `js/app.js` | Screens, campaign flow, atlas and realm maps, save data, sound effects (`window.Sound`), starfield. |
 | `assets/img/*.jpg` | 27 puzzle images, 1000×1000, named `<realm>-<slug>.jpg`. |
 | `assets/credits.json` | Licence metadata for every image (source of truth for credits). |
@@ -280,6 +281,19 @@ Music.playing, Music.phase
 
 From `tests/run.mjs`, using an analyser on the master bus at volume 0.6: average loudness 0.021–0.060 and peak ≤ 0.31 across all 23 theme/phase combinations, with no NaNs and at most 3 ms of main-thread lag. A 6.5-minute soak test (32 theme switches) showed stable memory, about 22 MB of heap.
 
+## Duality: crossing worlds and quantum pairs (`js/duality.js`)
+
+Shared verbatim with `pharmakon/js/duality.js` (and `css/duality.css`). The world is chosen by
+`<html data-world="light|dark">`. It loads after `puzzles.js` and before `app.js`.
+
+| Piece | How it works |
+|---|---|
+| Crossing | `Duality.cross(ctx)` draws a veil (eclipse or dawn) from the toggle, then goes to the twin's `index.html#mirror=<screen>.<ri>.<li>` (keeping `?debug`). On load, `Duality.arrival()` parses and clears the hash, and `arriveAt()` in app.js restores the title, atlas, codex, credits, realm chart or briefing, falling back to the atlas when the twin place is still locked. `app.js` reports the current place through `Duality.provide(whereAmI)`. |
+| Pairs | `PAIRS` in duality.js: seven `{light, dark, bond}` entries, each at the same realm and seal index (so same type and params). |
+| Shared scramble | `Duality.measure(id)` returns a seed stored in `localStorage["duality-v1"]`, and `Duality.seeded(seed, fn)` swaps `Math.random` for mulberry32 while the engine is built. A seed is reused by the first measurement on the other side and renewed on the next measurement on a side that already used it. |
+| Observe | `engine.setImage(src)` (Base: rewrites every `.face`; Rings: reloads the canvas image). It changes only the picture, never the state. |
+| Collapse | `levelUnlocked` also opens a seal whose twin is in the other world's save; `realmOpen` lets the atlas enter a realm holding such a seal (`.node.bridged`). |
+
 ## Images and licensing
 
 All images come from Wikimedia Commons, and only **Public domain** or **CC0** files are accepted. NASA works are U.S. Government works; the artworks are long out of copyright. The fetch pipeline, a throwaway script used during development, did the following for each file:
@@ -310,9 +324,10 @@ Requirements: Node ≥ 22 (it uses the built-in `WebSocket`) and Google Chrome. 
 | flow | A fresh save seals 5 of the 6 outer realms; all 27 seals reach victory; the HUD par matches the engine's; the finale leads to the epilogue; stars stay in 1–3 |
 | music | Screen → (theme, phase) mapping; loudness, peak, NaN and lag limits for every theme/phase; sfx still works with music off; the stinger works in every theme |
 | assets | Self-hosted fonts load; no external scripts or styles; 27 images at 1000×1000 with credits; every licence is PD or CC0; debug hooks are hidden without `?debug` |
+| duality | Shared files identical; every seal's twin has the same type and params; pairs match both data files; observe swaps only the picture; the dark twin inherits the scramble; crossing by URL and by toggle lands in the same place; a broken twin unseals the other and bridges its realm |
 | screenshots | Keyboard cursor, rotated faces, veil, mobile layout |
 
-Latest result: **80 passed, 0 failed** on three consecutive runs.
+Latest result: **112 passed, 0 failed** (`--quick`), including the duality suite (twin parity, shared scramble, observe, crossing, collapse).
 
 ## Pending
 

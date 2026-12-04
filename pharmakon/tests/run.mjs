@@ -19,7 +19,7 @@ let server = null, BASE;
 if (args.url) BASE = String(args.url).replace(/\/$/, "");
 else {
   const http = await import("node:http");
-  const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+  const ROOT = path.resolve(path.dirname(decodeURIComponent(new URL(import.meta.url).pathname)), "..");
   const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".woff": "font/woff", ".ttf": "font/ttf" };
   server = http.createServer((req, res) => {
     const p = path.join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname));
@@ -268,6 +268,17 @@ try {
   ok((await ev(`[document.querySelectorAll('#realm-lore .tale-line:not(.masked)').length, document.querySelectorAll('#realm-lore .tale-line.masked').length].join()`)) === "1,3", "realm chart unmasks one tale line per broken seal");
 
   /* ======== assets ======== */
+  suite("duality — the dark face of the jar");
+  await ev(`localStorage.clear()`); await open();
+  ok(await ev(`document.documentElement.dataset.world==='dark' && !!document.querySelector('#world-toggle') && document.querySelector('#btn-cross').textContent.includes('Aether')`), "dark world shows the eclipse toggle and a way back to the light");
+  ok(await ev(`Duality.PAIRS.length===7 && Duality.PAIRS.every(p=>REALMS.some(r=>r.levels.some(l=>l.id===p.dark.id&&l.img===p.dark.img&&l.title===p.dark.title)))`), "every quantum pair names a real seal of this world");
+  await send("Page.navigate", { url: "about:blank" }); await sleep(200); // a hash-only change would not reload the page
+  await send("Page.navigate", { url: `${BASE}/index.html?debug#mirror=brief.0.0` }); await sleep(1500);
+  ok(await ev(`document.body.dataset.screen==='realm' && document.querySelector('#modal').classList.contains('open') && !location.hash`), "arriving from the light lands on the twin seal's briefing");
+  await ev(`document.querySelector('#modal').className='modal'; __vos.save().unlockAll=true; __vos.renderRealm(0)`); await sleep(200);
+  ok(await ev(`document.querySelectorAll('.way.entangled').length===1 && document.querySelector('.way.entangled').dataset.k==='2'`), "the entangled seal is marked on the shelf");
+  await ev(`localStorage.clear()`);
+
   suite("assets — fonts, images, offline readiness");
   await open();
   await ev(`document.fonts.ready`);

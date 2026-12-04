@@ -19,6 +19,13 @@ artworks of (in)famous addicts, antiheroes and dark fictional characters.
 >   Wikimedia Commons. The goal is to generate (or transform) the puzzle images while keeping the
 >   portraits tied to the real history.
 
+## Light and dark
+
+The sun-and-moon button (above ♪) and *Return to Aether* on the title cross back into the light: the
+original game, at the same place (same wheel, cabinet or seal). Seven seals are **quantum pairs** with
+their twins in Aether. They share a scramble, you can observe the twin's picture on the same board, and breaking one
+twin unseals the other across worlds. See [Duality](../README.md#duality-light-and-dark).
+
 ## The cabinets
 
 | # | Cabinet | Spectrum | Faces in the jar |
@@ -84,3 +91,4 @@ Same layout as the original (see `../docs/DEVELOPER.md`), with these differences
 - `js/credits.js`: generated from `assets/credits.json`. It holds `window.CREDITS` (images) and `window.MUSIC_CREDITS` (tracks)
 - `assets/img/`: 27 images, 1000×1000; `assets/music/`: 8 MP3s at 96 kbps
 - `css/style.css`: the "apothecary noir" palette and a glitch flicker on the title
+- `js/duality.js`, `css/duality.css`: identical copies of the original's crossing and quantum-pair code (`data-world="dark"` on `<html>` selects this side)

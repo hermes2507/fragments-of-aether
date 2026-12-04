@@ -34,6 +34,8 @@
       host.addEventListener("pointerdown", this._ptr);
     }
     onKey() { return false; }
+    /** Show another picture on the same board without touching its state (quantum pairs, see duality.js). */
+    setImage(src) { this.src = src; this.host.querySelectorAll(".face").forEach((f) => (f.style.backgroundImage = `url("${src}")`)); }
     move() { if (this.solved) return; this.moves++; this.cb.onMove(this.moves); }
     checkWin() {
       if (!this.solved && this.isSolved()) {
@@ -656,6 +658,7 @@
       }
     }
     isSolved() { return this.off.every((o) => o === 0); }
+    setImage(src) { this.src = src; const im = new Image(); im.onload = () => { if (this.src === src) { this.img = im; this.draw(); } }; im.src = src; }
     checkWin() { super.checkWin(); if (this.solved) this.draw(); }
     destroy() { cancelAnimationFrame(this.raf); this.ro.disconnect(); super.destroy(); }
   }

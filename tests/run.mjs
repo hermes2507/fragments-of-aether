@@ -19,7 +19,7 @@ let server = null, BASE;
 if (args.url) BASE = String(args.url).replace(/\/$/, "");
 else {
   const http = await import("node:http");
-  const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+  const ROOT = path.resolve(path.dirname(decodeURIComponent(new URL(import.meta.url).pathname)), "..");
   const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf" };
   server = http.createServer((req, res) => {
     const p = path.join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname));
@@ -249,6 +249,55 @@ try {
   ok(await ev(`(()=>{const c=document.querySelector('#modal-card');const d=c.querySelector('details.about');return c.textContent.includes(REALMS[0].levels[0].myth)&&d&&!d.open&&d.textContent.includes(REALMS[0].levels[0].chronicle)})()`), "victory reveals the myth; chronicle is folded under About this image");
   await ev(`document.querySelector('#modal').className='modal'; __vos.renderRealm(0)`); await sleep(200);
   ok((await ev(`[document.querySelectorAll('#realm-lore .tale-line:not(.masked)').length, document.querySelectorAll('#realm-lore .tale-line.masked').length].join()`)) === "1,3", "realm chart unmasks one tale line per broken seal");
+
+  /* ======== duality ======== */
+  suite("duality — eclipse toggle, quantum pairs, crossing worlds");
+  {
+    const PROJ = path.resolve(path.dirname(decodeURIComponent(new URL(import.meta.url).pathname)), "..");
+    const same = (f) => fs.readFileSync(path.join(PROJ, f), "utf8") === fs.readFileSync(path.join(PROJ, "pharmakon", f), "utf8");
+    ok(["js/duality.js", "css/duality.css", "js/puzzles.js"].every(same), "duality.js, duality.css and puzzles.js are identical in both worlds");
+    const vm = await import("node:vm");
+    const load = (dir) => { const w = {}; w.window = w; vm.runInNewContext(fs.readFileSync(path.join(PROJ, dir, "js/data.js"), "utf8"), w); return w.REALMS; };
+    const L = load("."), D = load("pharmakon");
+    ok(L.every((r, i) => r.levels.every((l, k) => l.type === D[i].levels[k].type && JSON.stringify(l.params) === JSON.stringify(D[i].levels[k].params))), "every seal has a twin with the same puzzle type and params");
+    await ev(`localStorage.clear()`); await open();
+    ok(await ev(`document.documentElement.dataset.world==='light' && !!document.querySelector('#world-toggle') && !!document.querySelector('#btn-cross')`), "light world shows the eclipse toggle and the title crossing");
+    const pairs = await ev(`Duality.PAIRS`);
+    const find = (R, id) => { for (const [i, r] of R.entries()) { const k = r.levels.findIndex((l) => l.id === id); if (k >= 0) return [i, k, r.levels[k]]; } return null; };
+    ok(pairs.length === 7 && pairs.every((p) => { const a = find(L, p.light.id), b = find(D, p.dark.id); return a && b && a[0] === b[0] && a[1] === b[1] && a[2].img === p.light.img && b[2].img === p.dark.img && a[2].title === p.light.title && b[2].title === p.dark.title; }), "7 quantum pairs, each joining the same seal index in both worlds");
+    // measuring in the light fixes the scramble that the dark twin inherits
+    await ev(`__vos.save().unlockAll=true; __vos.play(0,2)`); await sleep(300);
+    const offL = await G("g.off.join()");
+    ok(await ev(`!document.querySelector('#btn-observe').hidden`), "an entangled seal offers Observe the twin");
+    await ev(`document.querySelector('#btn-observe').click()`); await sleep(700);
+    ok(await ev(`__vos.game.img.src.endsWith('pharmakon/assets/img/vine-poe.jpg') && document.querySelector('#ref-img').src.endsWith('vine-poe.jpg')`), "observing shows the dark twin's picture on the same board");
+    ok((await G("g.off.join()")) === offL, "observing does not change the puzzle state");
+    await ev(`__vos.play(0,0)`); await sleep(200);
+    ok(await ev(`document.querySelector('#btn-observe').hidden`), "ordinary seals have no Observe button");
+    await send("Page.navigate", { url: `${BASE}/pharmakon/index.html?debug#mirror=realm.0` }); await sleep(1500);
+    ok(await ev(`document.documentElement.dataset.world==='dark' && document.body.dataset.screen==='realm' && !location.hash`), "arriving in the dark lands on the twin realm chart and clears the hash");
+    await ev(`__vos.save().unlockAll=true; __vos.play(0,2)`); await sleep(300);
+    ok((await G("g.off.join()")) === offL, "the dark twin inherits the light twin's scramble", offL);
+    await ev(`__vos.play(0,2)`); await sleep(300);
+    ok(await ev(`!!JSON.parse(localStorage.getItem('duality-v1')).seeds[0].dark && !JSON.parse(localStorage.getItem('duality-v1')).seeds[0].light`), "measuring again draws a fresh scramble for the next twin to inherit");
+    // breaking a twin unseals the other across worlds, even past locked realms
+    await ev(`localStorage.clear(); localStorage.setItem('vessel-of-skies-v1', JSON.stringify({levels:{'kemet-3':{stars:3,moves:5,time:9},'tian-1':{stars:2,moves:9,time:30}}}))`);
+    await send("Page.navigate", { url: "about:blank" }); await sleep(200); // a hash-only change would not reload the page
+    await send("Page.navigate", { url: `${BASE}/pharmakon/index.html?debug#mirror=brief.0.2` }); await sleep(1500);
+    ok(await ev(`document.querySelector('#modal').classList.contains('open') && document.querySelector('#modal-card .qnote')?.textContent.includes('Weighing of the Heart')`), "crossing to a seal opens its twin's briefing, with the pair note");
+    ok(await ev(`document.querySelector('.way[data-k="2"]').classList.contains('crossopen') && document.querySelector('.way[data-k="1"]').classList.contains('locked')`), "a broken light twin unseals its dark twin (and only it)");
+    await ev(`document.querySelector('#modal').className='modal'; __vos.renderAtlas()`); await sleep(200);
+    ok(await ev(`document.querySelector('#atlas-svg .node[data-realm="4"]').classList.contains('bridged')`), "a realm holding an unsealed twin is bridged on the atlas");
+    await ev(`__vos.play(4,0)`); await sleep(200);
+    await G(`(()=>{g.arr=g.arr.map((_,i)=>i);g.render&&g.render();g.checkWin()})()`); await sleep(900);
+    ok(await ev(`document.querySelector('#modal-card .diptych img[src$="tian-change.jpg"]') && document.querySelector('#modal-card [data-act=cross]')`), "victory on a resolved pair shows both twins and a way across");
+    await ev(`document.querySelector('#modal').className='modal'; __vos.renderRealm(4)`); await sleep(200);
+    await ev(`document.querySelector('#world-toggle').click()`); await sleep(2200);
+    ok(await ev(`location.pathname.endsWith('/index.html') && !location.pathname.includes('pharmakon') && document.documentElement.dataset.world==='light' && document.body.dataset.screen==='realm' && document.querySelector('#realm-head h2').textContent==='Tianhe'`), "the toggle crosses back into the light, onto the same realm");
+    await ev(`document.querySelector('[data-home]').click()`); await sleep(300);
+    ok(await ev(`document.querySelector('#title-progress + .duality-line')?.textContent.includes('1 of 7')`), "the title counts the resolved quantum pairs across both worlds");
+    await ev(`localStorage.clear()`);
+  }
 
   /* ======== assets ======== */
   suite("assets — fonts, images, offline readiness");
